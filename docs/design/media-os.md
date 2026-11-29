@@ -341,6 +341,27 @@ rename, delete", "Files: Play next", "Search".
   Names that start with the text come first. Case and accents never matter.
 - **F29 (MUST)** A result opens as its section would: a song or a video plays with its folder as the list, a book
   opens at its place, an album, artist or folder opens its page. Back from there returns to the results.
+- **F30 (MUST)** Typing: the text field opens at once. Delete on an empty field closes it; Done (**START**) shows
+  the results; Edit (**Y**) on the results opens the field again with the query. A new search starts on All. Recent
+  searches can be cleared (**Clear recent searches**).
+- **F31 (MUST)** Order within a section: an artist by name; albums by name, then the albums of an artist the text
+  names ("lanterns": The Lanterns, then their albums); a folder by its own name (the Music and Videos folders
+  themselves are never results); a song by title first, then those found only by artist or album words, then those
+  found only by file name (extension off, `_ - .` read as spaces). A section with nothing is left out.
+- **F32 (MUST)** See all: under All, a section that shows only its first three ends with **See all N songs**; opening
+  it switches to that kind's tab at that section. The Music and Videos tabs list their sections whole.
+- **F33 (MUST)** Returning: Back from an opened result lands on the results with the cursor on the row that was
+  opened. From deeper inside an opened Music folder, Back first climbs back to that folder. Going to another section
+  directly ends the link: that section is then its own, and Back no longer leads to the results.
+- **F34 (MUST)** Each row says what it is: an artist its album and song counts, an album its artist and song count,
+  a folder how much is under it at any depth (and its parent when it is not directly in Music or Videos).
+- **F35 (MUST)** While the library is first being read, a notice row says so and results fill in as they come.
+  Nothing found shows what was searched, says Files' other folders and network folders are not searched, and offers
+  **Try another** (edit the query) and **Browse Files**.
+- **F36 (MUST)** Searching never touches playback: what plays goes on, and picking a result is the only thing that
+  can start something.
+- Other searches are their own and behave as described in their sections: a catalog's **Search this catalog**
+  (§8.7) and a manga source's Search (§9.1).
 
 ---
 
