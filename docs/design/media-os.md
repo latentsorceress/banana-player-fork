@@ -114,11 +114,12 @@ This is the rule the whole OS is built round. Source: FEATURES.md "Playing while
 
 ## 2. The shell: what every screen shares
 
-Source: FEATURES.md "Finding something to play" (the rail and frame), "Playing while you browse", "Quick settings".
+Source: FEATURES.md "Playing while you browse", "Quick settings". How the sections are reached (navigation, layout)
+is not part of this baseline: design it new.
 
 - **U1 (MUST)** Every section page shows what plays in the same three places:
-  1. The rail's **Now playing key**, just above Settings: the art (a video: its film mark), playing bars, a pause
-     mark while paused. Its slot is kept while nothing plays. Tap: the playing screen. Hold: its menu (Now playing,
+  1. A **Now playing key** always within reach: the art (a video: its film mark), playing bars, a pause mark while
+     paused. Its place is kept while nothing plays. Open: the playing screen. Hold: its menu (Now playing,
      Play / Pause, Like, Add to playlist…, Show in folder, Stop). **SELECT** is its button.
   2. The header's three bars left of the clock (dim and still while paused).
   3. A chip on the playing file's row or card: **Playing**, **Paused** or **In browser**.
@@ -371,8 +372,8 @@ about 300 MB of memory while one of its sources is open. The screen never names 
 
 **On its own: the app**
 
-- **R1 (MUST)** Four tabs, stepped with L / R: **Library**, **History**, **Browse**, **Downloads**. The rail stays on
-  these pages. The reading page takes the whole bottom panel (no rail).
+- **R1 (MUST)** Four tabs, stepped with L / R: **Library**, **History**, **Browse**, **Downloads**. The reading page
+  takes the whole screen it is drawn on.
 - **R2 (MUST)** Series come from four places, all read the same way afterwards:
   1. the **Manga** folder of each card: a folder of pictures is a chapter; a folder of chapters is a series; a CBZ,
      CBR or PDF is a chapter; one level of volume folders; `ComicInfo.xml` gives titles, numbers and direction;
@@ -688,8 +689,8 @@ Each ends in a state the user can see and get out of. None loops, and none skips
    settings; Previous' one rule; the end-of-list rules; `FileGone` and `Requeue`.
 2. "Leaving is not stopping", Stop's meaning, "never starts sound on its own".
 3. Every control, sheet and setting FEATURES.md lists for the areas in scope, with their keys.
-4. The shell: the rail, the Now playing key, Quick settings' Now playing block, the header marks, the overlay
-   stack, redraw only on a change of state, 640×480 units, the theme.
+4. What the shell must offer: a Now playing key, Quick settings' Now playing block, a playing mark; dialogs and
+   sheets as an overlay stack; redraw only on a change of state. Navigation, layout and look are designed new.
 5. The engine rules: never wait on the decoder on the UI thread; a file's `start` / `aid` / `sid` go with the load;
    tracks are chosen again by id; photos in a decoder of their own; EQ and effects as one audio filter; background
    threads never touch the player or the UI.
@@ -828,8 +829,8 @@ Build nothing in §4 until these are answered. Each has the spec's assumption be
    every kind of game the OS runs, online ones too?
 6. **Starting music from inside a game.** The first version only resumes a loaded list (G25). Is a small picker
    (Liked, Play random, the last list) wanted in the Quick panel?
-7. **One media app or several?** The spec keeps one shell with the rail (Home, Files, Videos, Music, Books). Should
-   they be separate entries in the OS's launcher that share `mediad`?
+7. **One media app or several?** The spec assumes one media shell with the sections Home, Files, Videos, Music,
+   Books. Should they be separate entries in the OS's launcher that share `mediad`?
 8. **Comics without the Manga reader** (D5): are libarchive and pdfium part of the OS's base, so CBZ, CBR and PDF
    always open?
 9. **Hardware decoding.** The budget assumes none. If the new OS's kernel has the media drivers, G13 ("no video in
