@@ -715,8 +715,21 @@ rename, delete", "Files: Play next", "Search".
 | Playlist file | Opens the playlist |
 | Anything else | Says nothing here opens it |
 
-- **F14 (MUST)** A folder plays as one list: its videos and songs only, never its photos, documents or other
-  files. Next and Previous step it, and the next one starts when one ends.
+- **F14 (MUST)** **The folder is the playlist.** Playing a video or a song from Files makes a list of its own,
+  with no playlist to save or pick:
+  - It holds every video and song directly in that folder, the ones before the chosen file as well as after it;
+    never its subfolders, photos, documents or other files. Videos and songs mix in one list.
+  - It is in natural name order, whatever order the folder is shown in: numbers by their value ("Ep 2" before
+    "Ep 10"), letters without regard to case.
+  - It starts at the chosen file. Next and Previous step it (S17), and the next one starts when one ends. At its
+    end it stops (Repeat off), goes round to the first file (Repeat All) or plays the file again (Repeat One).
+  - Shuffle, being a lasting setting, applies to it as to any list; the list itself is never shown shuffled.
+  - It is taken once, when the file is chosen: files added to the folder later join it the next time something
+    there is played.
+  - Up next shows it, and the context line names the folder (U22). Recent remembers it as "this folder" (H8).
+    Stop or Back from the playing screen lands in the folder on the file that played.
+  - A network folder works the same way, from the listing Files already has (N12).
+  - A photo makes a list of the folder's photos instead (§7). Playing a photo doesn't stop what plays.
 - **F15 (MUST)** Choosing the playing file's row goes back to it (U3).
 
 ### 3.3 More and select mode
@@ -966,12 +979,14 @@ Read: FEATURES.md "The Music section", "Music".
 - **M11 (MUST)** **Play random** plays 50 songs of the library (music videos left out), none twice, as a list named
   Random.
 - **M12 (MUST)** **Autoplay** (on by default): music started from the Music section plays on past its end. When
-  the list's last song starts, 10 more songs not yet in the list are added in random order. Never for playlists,
-  Files, Videos, or under Repeat All / One.
+  the list's last song starts, 10 more songs not yet in the list are added in random order, and again when the
+  last of those starts, so the music never runs out. Never for playlists, Files, Videos, or under Repeat All /
+  One. A list reopened from Recent brings its added songs back, and Autoplay goes on from there as it is set now.
 - **M13 (MUST)** Added songs sit in Up next under "Autoplay · songs picked for you", with Turn off. Off, the
   heading reads "Songs picked for you", with Turn on, and the list ends at its last song. Turning it off never
   takes the added songs out. Turned on while the last song plays, the 10 are added at once. Notes: "Autoplay on",
-  "Autoplay off". The same switch is in the song's More and in Settings.
+  "Autoplay off". The same switch is in the song's More and in Settings. An added song stays marked as added,
+  even after it has been chosen from Up next or played; its row's note reads "Picked by Autoplay".
 - **M14 (MUST)** A line says where the list comes from and how much: "From Music on both cards · 148 albums ·
   N artists · 1,912 songs". With none: "No Music folder on either card". During the first read it counts live ("N
   songs so far"), under a notice "Reading Music on <card>" with "N of M folders · N songs read". Videos and Books
