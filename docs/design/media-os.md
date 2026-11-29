@@ -257,6 +257,48 @@ Read: FEATURES.md "Settings", "More" (Lid, Power key, Volume keys, Headphones ou
 - **U42 (MUST)** In incognito, a lid closing or a sleep does **Close all** (default: stop everywhere, close books
   and photos, go Home, leave incognito), **Nothing**, or **Quit**. Close all and Quit win over Keep playing.
 
+
+### 2.9 Details and metadata
+
+Source: FEATURES.md "In the file list", "The Videos section" (All), "The Music section", "The Books section",
+"Photos", "More" (Info). What the app knows about a file, where it says it, and how that knowledge is kept fresh.
+
+- **DT1 (MUST)** Every file row says what it is (folder, video, song, photo, book) and its size. A folder row says
+  how much is under it where the section counts (`42 videos`, `2 albums · 21 songs`).
+- **DT2 (MUST)** Songs and videos also show their **length** (`3:34 · 3.5 MB`), and one left part-way shows where
+  (`at 12:03 / 1:45:00`, with a bar); one played through shows a tick. Lengths fill in a moment after a folder
+  opens, the visible rows first, and are kept, so a folder opened before shows them at once next time. A file whose
+  format keeps no length in its header (MPEG-TS, MPEG-PS/VOB, raw AAC), a broken file, and a network file show only
+  their size. Nothing stalls while lengths are read.
+- **DT3 (MUST)** The item under the cursor has a **details view** beside the list while nothing plays (it gives way
+  to what plays): a file's kind and size in Files; a video's frame, where it was left (`left at 6:12 of 9:56`,
+  `watched`, `not played yet`), and its facts: **Length** (with its chapter count), **Size**, **Picture** (codec and
+  size, `H.264 · 1920 × 816`), **Changed**, **Audio** (track languages and layout, `English 5.1, Italian`),
+  **Subtitles** (`English, Spanish + 6`) and its folder; an album with its art, artist and year; a book with its
+  cover; a setting with its help.
+- **DT4 (MUST)** Video thumbnails and facts are made once in the background (a frame a tenth of the way in, a third
+  if that one is black) and kept in a bounded cache, least recently looked at going first; a file changed on the
+  card is read again. Nothing is made while a video plays or a file opens; what is kept still shows. The kind's
+  mark stands in until a picture lands, and for good where there is none.
+- **DT5 (MUST)** Playing a file corrects what is kept: the exact length, a subtitle file added beside it, the real
+  track list. The next look shows the correction.
+- **DT6 (MUST)** **Info** (in every item's More, and on the playing screen) is the full sheet:
+  - any file: its kind, size, where it is, and whether it can be changed (read-only card, network)
+  - a media file: grouped under **File**, **Video**, **Audio** and **Subtitles**, each track with language and format
+  - while it plays, also: resolution, codecs, frame rate, bitrate, audio format, every track, the tags, and how
+    decoding is keeping up (dropped frames)
+  - a photo: its size, format, and when and with which camera it was taken
+  - a book: its file details as above; a manga series: description, author and status (§9).
+- **DT7 (MUST)** Song **tags** (title, artist, album, year, disc, track) drive the Music library and
+  every place a song is named: rows, Now playing, Recent ("songs titled by their tag"), search. A song without tags
+  goes by its file name in its folder's album. Tag text in an old code page shows as the right characters. Art
+  comes from the picture in the file, else a `cover.*`, `folder.*` or `front.*` beside it.
+- **DT8 (MUST)** A book's details come from the file itself (EPUB metadata, a comic's `ComicInfo.xml`) or the
+  catalog it came from (author, year, language, tags, summary, formats). A book with no cover of its own gets one
+  drawn from its title.
+- **DT9 (SHOULD)** Names and tags in any script the app supports display correctly (Latin, Cyrillic, Greek, CJK,
+  Thai, Arabic, Hebrew, Hindi); text with kana takes the Japanese forms of its kanji.
+
 ---
 
 ## 3. Files
