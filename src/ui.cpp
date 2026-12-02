@@ -540,11 +540,11 @@ namespace bp
 		// Screen off after (Settings): a song or video playing, nothing touched or pressed for that long, nothing open
 		// that waits for an answer: the bottom panel dark, as its Screen off button does (a touch or a page's button
 		// brings it back). Paused, it stays: someone is about to act. Never while a picture is looked at, whatever
-		// plays meanwhile: a photo (panned here) or a comic in the manga reader (its pages are dragged here, and a
-		// reader reads longer than any timeout without touching)
+		// plays meanwhile: a photo (panned here), a comic in the manga reader or a document of Files (its pages are
+		// dragged or shown here, and a reader reads longer than any timeout without touching; issue #26)
 		// (a song's own timer, and a video's: Never by default, its controls are what one reaches for)
 		int offSecs = screenOffSeconds(p.playingAudio() ? p.settings.screenOffAfter : p.settings.screenOffVideo);
-		bool viewing = p.playingPhoto() || pageReader->readerStatus.open;
+		bool viewing = p.playingPhoto() || pageReader->readerStatus.open || (docs && docs->textStatus.open);
 		if (offSecs > 0 && panel.on() && p.playing() && !viewing && !p.paused && !p.loading() && p.error.empty() &&
 			!kbOpen && !topOverlay() && !popupShown(p) && !slide.on && SDL_GetTicks() - webInputAt >= (Uint32)offSecs * 1000)
 		{
@@ -572,7 +572,11 @@ namespace bp
 			{
 				// (the sleep timer's last minute keeps a dimmed bottom screen dimmed: keys still work, the card is the way out)
 				if (!(dimmed() && findOverlay("sleepwarn"))) undim();
-				if (int rs = screenOffSeconds(p.settings.readDimAfter); rs > 0 && panel.on() &&
+				// (never while this panel shows a page itself: Book held sideways, or the page viewer's Fullscreen.
+				// The veil is for the controls; over a page it only dims what is being read, issue #26)
+				bool pageHere = (pageReader->readerStatus.open && (pageReader->readerStatus.book || pageReader->readerStatus.fullscreen)) ||
+					(docs && docs->textStatus.open && docs->textStatus.book);
+				if (int rs = screenOffSeconds(p.settings.readDimAfter); rs > 0 && panel.on() && !pageHere &&
 					(pageReader->readerStatus.open || (docs && docs->textStatus.open)) && !kbOpen && !topOverlay() && idle >= (Uint32)rs * 1000)
 					a = 200;
 			}
