@@ -99,7 +99,30 @@ section's home: **B** asks **Quit Banana Player?** (Cancel is focused; **B** or 
 **START** opens **Settings** (there is no START menu any more). Its places are the rail's cells, **F** is Quick
 settings, **L3** is Search, and About is Settings' last group.
 
-Every section now shares one frame: a **rail** down the left with a **Search** key pinned at its top, **Home**,
+### Console UI (the default layout) and Normal
+
+Two layouts, chosen at the first launch and in Settings › Power & screens › **Console UI** (Console UI or Normal;
+applied at once). **Console UI** is the default; **Normal** is the rail described below, unchanged.
+
+- **The main menu** is Console UI's root: the app opens on it. A header (the brand, the status marks, **X** More), one
+  wide **top row** (**Now playing** while something plays: **A** or **SELECT** opens the player, a tap on its picture
+  pauses or plays; else **Continue**, Home's Continue card: **A** resumes; else *Nothing played yet* with **Open
+  Files**), and eight tiles, four by two: **Recent, Files, Music, Videos, Books, Extensions, Settings, About**, each
+  with a live line (*214 songs · 5 lists*, *1 card*, *None on*, *Theme: Dark*, *Version …*). The cursor starts on the
+  top row; the D-pad moves in two directions (no wrap; Down from the top row returns to the column it left). The
+  focus here is a fill in the theme's accent (only here: every other screen keeps its focus edge). The top screen says
+  what the focused tile is.
+- **Recent** is Home under another name; its Continue card is the menu's top row. **About** opens About as a page.
+- **The menu's More** (**X** or its key): Quick settings, Web dashboard (it has no tile), **Back to Normal**, Quit
+  (asks first). In Normal, Home's More has **Console UI**.
+- **No rail:** every page uses the whole width. **B** at a place's top opens the menu with the cursor on that
+  place's tile (the header's back key is a grid there); **B** on the menu asks **Quit Banana Player?** (Cancel first).
+  **START** opens the menu from wherever it opened Settings (what plays goes on); **START** or **B** on the menu goes
+  back there. Settings is its tile. **L2 / R2** step the eight places in the tiles' order (wrapping, from any depth,
+  About too), and a strip of the eight shows over the header for 1.5 s (a tap on one opens it). **L / R** stay tabs;
+  **L3** is Search; **SELECT** is the player.
+
+Every section now shares one frame (in Normal): a **rail** down the left with a **Search** key pinned at its top, **Home**,
 **Files**, **Videos**, **Music**, **Books**, **Extensions**, and at the foot the **Now playing key** over
 **Settings** (no START cap: START is Settings from every screen).
 **Network** is a tab of **Files**: the places and the connections' list each have a strip, **Files** | **Network**, stepped with **L / R** or a tap (the folders under them have none).
@@ -1157,6 +1180,7 @@ opens the Subtitles group; **B** there goes back to that sheet, on Subtitles.
 | | Network files in Recent | On | Files played from a network folder go in Recent too. Off: they're left out, and the ones already there are removed |
 | | Clear play history | | Press **A** (or tap) twice. Positions you stopped at are kept |
 | **Power & screens** | Theme | Dark | The app's colours on both screens and on the Web dashboard, eighteen: Yellow (the look before themes), Dark, Midnight blue, Dark purple, Dark red, Pink, Coffee, Mint, Retro green, Sunset, Candy, 16-bit, 16-bit Lavender, 32-bit, Sakura (cherry-blossom pink, light), Gundam (a white mobile suit: a grey-blue ground, one blue for keys and the accent, a navy rail and hint bar, the yellow where you are and on the chosen key's edge, a red Play/Pause and main key; light), Light (warm paper, for sunlight) and High contrast. Every theme but High contrast is drawn Clean: the page's pieces have no edges, a quiet fill says what is pressed, and the keys stay keys (a key keeps its Classic edge, lip and solid fill). High contrast is always Classic, with its edge and lip on everything. **LEFT/RIGHT** applies it at once, both screens and any open sheet redrawn; dashboard pages follow with their next state update (and open in it next time). Videos, photos, album art, visualizers, subtitles, the QR code and a book's page keep their own colours; the cards on the top screen (volume, chapter, notes, Playing in your browser) stay dark in every theme. With nothing playing the top screen (the icon, the name and its line) is on the theme's background too. While the row is focused, the top screen previews it in the theme's own colours: every theme as a swatch in three rows of six (the one in use outlined), a Play key, a Back key, a focused row, pills and a bar as they look now, and a small card that stays dark; it follows LEFT/RIGHT. It shows whatever plays: a video or a song goes on underneath (its sound too), and its picture is back the moment the cursor leaves the row or Settings closes; a volume or brightness card still shows over the preview. Not in Quick settings |
+| | Console UI | Console UI | The layout: **Console UI** (a main menu of eight tiles, every page the whole width, START the menu from anywhere, L2 / R2 the places with a strip that says where) or **Normal** (the rail at the left, START Settings). Applied at once. See [Console UI](#console-ui-the-default-layout-and-normal) |
 | | Brightness (or Top and Bottom brightness) | as BananaOS has them | The screens' backlight, 10% to 100%: the same levels as BananaOS's own Settings and the brightness keys, kept after a restart |
 | | Same for both screens | On | One brightness for both screens; off, each its own |
 | | Screen off (music) | 30 seconds | While a song plays, the bottom screen turns off by itself after that long without a touch or a button: Never, 15 or 30 seconds, 1, 2 or 5 minutes. Not while paused, and never while a photo or a comic is shown. A touch or any button brings it back |
@@ -2035,8 +2059,9 @@ combination instead.)
   while a song or video plays and nothing is touched (Settings › Power & screens › **Screen off (music)** and
   **Screen off (video)**).
 - **Lid:** closing it pauses; opening it keeps it paused until you press play. Settings › Power & screens › **When
-  the lid closes: Pause / Keep playing** (Pause by default; the first start without the setting asks, Pause
-  first, and says where to change it). With **Autoplay**, while the web dashboard is on (a browser may be playing from it), and while a song or a video plays on the
+  the lid closes: Pause / Keep playing** (Pause by default; the first launch asks it as its second step, after the layout,
+  Pause preselected, and says where to change it: **A** or a tap chooses, **B** goes back to the layout step, there
+  is no skip. Someone updating from before Console UI is asked the layout alone, once, Console UI preselected). With **Autoplay**, while the web dashboard is on (a browser may be playing from it), and while a song or a video plays on the
   handheld (playing or paused, not stopped, not a dashboard page playing it), the player switches BananaOS's own *Closing the
   lid* setting to stay awake (the `lid_sleep` line of `/data/banana/bananad.conf` set to `no`, nothing else in the file
   touched) and puts it back a few seconds after playing stops or ends (a pause keeps it, so the power key can play again), or when the player quits. If the lid is
