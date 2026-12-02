@@ -186,6 +186,11 @@ namespace bp
 		int sleepSnooze = 10;
 		// (not saved) the file named no lid-close: the choice is asked once at start (Ui::askLid), then kept
 		bool lidAsk = false;
+		// the bottom panel's layout (Settings › Power & screens › Console UI): Console UI (true: a full-screen main menu,
+		// no rail, docs/redesign/console-ui) or Normal (the rail); the default since 0.10
+		bool consoleUi = true;
+		// the layout was asked (first launch, or once after an update): Ui::SetupBox, as lidAsk is for the lid
+		bool layoutAsked = false;
 		// the app's colours, both panels and the dashboard (Settings › Power & screens › Theme): theme.h's table, by index
 		int theme = 1;	// Dark (theme.cpp's order: Yellow, the look before themes, is 0)
 		// the time left of the battery (Settings › Power & screens): 24-hour, 12-hour or none

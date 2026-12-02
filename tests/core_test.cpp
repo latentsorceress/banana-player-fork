@@ -8618,8 +8618,13 @@ static void testSettingsTable()
 	CHECK_EQ(std::string(defs[playback.back()].key), "button-hotkeys");
 	auto screen = settingsOfGroup(SG_SCREEN);
 	CHECK_EQ(std::string(defs[screen.front()].key), "theme");	// (the group's first row)
-	CHECK_EQ(std::string(defs[screen[1]].key), "same-brightness");
-	CHECK_EQ(std::string(defs[screen[2]].key), "screen-off");
+	CHECK_EQ(std::string(defs[screen[1]].key), "layout");	// (Console UI, under Theme)
+	CHECK_EQ(std::string(defs[screen[2]].key), "same-brightness");
+	CHECK_EQ(std::string(defs[screen[3]].key), "screen-off");
+	// the layout: Console UI by default; a file from before it was asked reads as "not asked" (Ui::SetupBox asks it once)
+	CHECK_EQ(Settings().consoleUi, true);
+	CHECK_EQ(parseSettings("lid-close=pause\n").layoutAsked, false);
+	CHECK_EQ(parseSettings(serializeSettings([] { Settings t; t.consoleUi = false; t.layoutAsked = true; return t; }())).consoleUi, false);
 	CHECK_EQ(std::string(defs[screen.back()].key), "clock");
 	// the lid's key rows, under When the lid closes: power, volume, shoulders, then incognito
 	auto lid = std::find_if(screen.begin(), screen.end(), [&](int i) { return std::string(defs[i].key) == "lid-close"; });

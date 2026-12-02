@@ -580,6 +580,7 @@ namespace bp
 		static const char* SHOWN_PAN[2] = {"Left", "Right"};
 		static const char* SHOWN_DRAG[2] = {"The photo", "The box"};
 		static const char* SHOWN_LID[2] = {"Pause", "Keep playing"};
+		static const char* SHOWN_LAYOUT[2] = {"Normal", "Console UI"};
 		static const char* SHOWN_SLEEP_END[2] = {"Sleep", "Pause"};
 		static const int SLEEP_SNOOZES[] = {5, 10, 15, 30};
 		static const char* TXT_FONT_LABELS[5] = {"Serif", "Sans", "Mono", "Pixel", "CJK pixel"};
@@ -696,6 +697,10 @@ namespace bp
 			D::choice("theme", &Settings::theme, theme::themeIds(), theme::themeCount())
 				.page(SG_SCREEN, 5, "Theme", "The app's colours, on both screens and on the Web dashboard. Every theme but High contrast is drawn Clean: the page has no edges, and the keys stay keys. High contrast is Classic. Videos, pictures, album art, subtitles and a book's page keep their own.")
 				.shownAs(theme::themeNames()).stepped(true),
+			D::flag("layout", &Settings::consoleUi, "normal", "console")
+				.page(SG_SCREEN, 6, "Console UI", "Console UI: the app opens on a main menu of big tiles, every page uses the whole screen, START opens the menu from anywhere and L2 / R2 step the sections. Normal: the sections are a rail at the left, START opens Settings.")
+				.shownAs(SHOWN_LAYOUT),
+			D::flag("layout-asked", &Settings::layoutAsked),	// (no row: the first-launch question was answered)
 			D::choice("clock", &Settings::clock, CLOCK_IDS, CLOCKS)
 				.page(SG_SCREEN, 130, "Clock", "The time in the top corner of this screen").shownAs(CLOCK_NAMES).stepped(true),
 			// (not round: Never at one end, 5 minutes at the other)

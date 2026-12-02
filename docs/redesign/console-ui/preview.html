@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banana Player: Console UI (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;600&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- the page around the device (follows the viewer's theme) ---------- */
+:root{--pg:#f5f2ea;--pg2:#ebe7dc;--card:#fffdf8;--ink:#1b1a20;--ink2:#5d5a55;--line:#d9d4c6;--mark:#ffd23f;--markink:#1b1a20}
+@media (prefers-color-scheme:dark){:root{--pg:#0d0c10;--pg2:#15141a;--card:#17161c;--ink:#e8e2d3;--ink2:#9a958a;--line:#2a2833;--markink:#000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Pixelify Sans',Inter,sans-serif;font-weight:600;line-height:1.15;margin:0}
+.layout{display:grid;grid-template-columns:216px minmax(0,auto) minmax(260px,1fr);gap:0;min-height:100vh}
+nav.side{padding:18px 12px;border-right:1px solid var(--line);background:var(--pg2);height:100vh;position:sticky;top:0;overflow:auto}
+nav.side .brand{display:flex;align-items:center;gap:9px;margin-bottom:4px;font:600 18px 'Pixelify Sans'}
+nav.side .logo{width:28px;height:28px;border-radius:8px;background:var(--mark);display:grid;place-items:center;color:#000}
+nav.side p{font-size:12.5px;color:var(--ink2);margin:2px 0 10px}
+nav.side h4{font:600 11px/1 Inter;letter-spacing:.06em;color:var(--ink2);margin:16px 6px 6px}
+nav.side button.go{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:5px 8px;border-radius:7px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+nav.side button.go:hover{background:var(--line)}
+nav.side button.go.on{background:var(--mark);color:var(--markink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:0 0 6px}
+.seg button{flex:1;font:inherit;font-size:12px;border:0;background:transparent;color:var(--ink);padding:6px 4px;cursor:pointer;white-space:nowrap}
+.sws{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0 0 6px}.sws button{height:24px;border-radius:7px;border:1px solid var(--line);cursor:pointer;padding:0}.sws button.on{outline:2px solid var(--ink);outline-offset:1px}
+.seg button.on{background:var(--mark);color:var(--markink)}
+.seg button:focus-visible,nav.side button:focus-visible,.pad button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.stage{padding:16px 22px;display:flex;justify-content:center;align-items:flex-start}
+.device{background:#17161c;border-radius:22px;padding:12px;width:min(540px,calc((100vh - 96px)*.667));min-width:300px;box-shadow:0 10px 30px rgba(0,0,0,.25);position:sticky;top:16px}
+.device .hinge{height:12px;margin:5px 22px;border-radius:6px;background:linear-gradient(#0a0a0d,#26242e 45%,#0a0a0d)}
+.device .lbl{font:600 9.5px/1 Inter;letter-spacing:.12em;color:#6f6b64;text-transform:uppercase;display:flex;justify-content:space-between;padding:0 4px 5px}
+.device .lbl.b{padding:5px 4px 0}
+.panel{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000;border-radius:5px}
+.panel>.s{position:absolute;left:0;top:0;width:640px;height:480px;transform-origin:0 0;transform:scale(var(--k,.8));overflow:hidden}
+aside.notes{padding:20px 22px 40px 4px;max-width:520px}
+aside.notes h2{font-size:24px;margin-bottom:4px}
+aside.notes .why{color:var(--ink2);margin:0 0 12px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13.5px;align-items:baseline}
+kbd{font:600 12px/1 'Pixelify Sans';border:1.5px solid currentColor;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.pad button{font:inherit;font-size:12px;padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:38px;line-height:1.2}
+.pad button b{font:600 13px 'Pixelify Sans';display:block}
+.pad button small{color:var(--ink2);font-size:10.5px}
+.pad button:hover{border-color:var(--ink)}
+.sub{font:600 11px/1 Inter;letter-spacing:.06em;color:var(--ink2);margin:18px 0 6px}
+.say{font-size:13px;color:var(--ink2);margin:8px 0 0}
+body.shot .layout{display:block}body.shot nav.side,body.shot aside.notes{display:none}body.shot .stage{padding:0}body.shot .device{width:664px;border-radius:0;position:static}
+@media (max-width:1040px){.layout{display:block}nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}#navscreens,#navfirst{display:flex;flex-wrap:wrap;gap:2px}nav.side button.go{width:auto}
+	.device{position:static;width:min(540px,100%)}.stage{padding:14px 10px}aside.notes{padding:10px 16px 40px;max-width:none}}
+
+/* ---------- inside a panel: the device's own UI (640x480 units), the redesign's tokens ---------- */
+.s{font-variant-ligatures:none;--bg:#000;--sf:#121116;--bt:#26242e;--pr:#3e3b4a;--ac:#ffd23f;--oa:#000;--tx:#e8e2d3;--dm:#8f8a80;--do:#aba597;--dg:#f0645a;--tr:#1e1d24;--ru:#2a2833;--ed:#605d60;--eds:#52504f;--lip:#1a181f;--aced:#f8d76b;--aclip:#b3932c;--rail:#0b0a0d;--veil:rgba(0,0,0,.68);
+	background:var(--bg);color:var(--tx);font:500 17px/1.15 'Pixelify Sans','Noto Sans JP','Hiragino Sans','Apple SD Gothic Neo',monospace;user-select:none;-webkit-user-select:none}
+/* the theme's values are set on each panel by varsCss() from the app's table (src/theme.cpp) */
+.s *{box-sizing:border-box}
+.s .in{font-family:Inter,'Noto Sans JP','Hiragino Sans',system-ui,sans-serif;font-weight:500}
+.s svg.i{flex:none;stroke-linecap:square;stroke-linejoin:miter;display:block}
+.s .ab{position:absolute}.s .fx{display:flex;align-items:center}.s .col{display:flex;flex-direction:column}
+.s .dm{color:var(--dm)}.s .ac{color:var(--ac)}.s .dg{color:var(--dg)}
+.s [data-act]{cursor:pointer}
+.s .btn{background:var(--bt);border:2px solid var(--ed);border-radius:10px;box-shadow:inset 0 -3px 0 var(--lip);display:flex;align-items:center;justify-content:center;gap:7px;color:var(--tx)}
+.s .btn.acc{background:var(--ac);border-color:var(--aced);box-shadow:inset 0 -3px 0 var(--aclip);color:var(--oa)}
+.s .btn.flat{background:var(--sf);border-color:var(--eds);box-shadow:none}
+.s .foc{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac)}
+.s .cap{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 3px;border:2px solid var(--ac);border-radius:5px;color:var(--ac);font:600 12px/1 'Pixelify Sans';font-style:normal}
+.s .acc .cap,.s .on .cap{border-color:var(--oa);color:var(--oa)}
+.s .cap+.cap{margin-left:3px}
+.s .hints{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center;gap:15px;font:500 12.5px/1 Inter,sans-serif;color:var(--do);background:var(--bg);border-top:1px solid var(--ru);white-space:nowrap}
+.s .hints span{display:flex;align-items:center;gap:5px}
+.s .rail{position:absolute;left:0;top:0;bottom:0;width:78px;background:var(--rail);border-right:1px solid var(--ru);display:flex;flex-direction:column;align-items:center;padding:5px 0;gap:2px}
+.s .rail .ri{position:relative;width:68px;height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--do)}
+.s .rail .ri span{font:600 11.5px/1 Inter,sans-serif}
+.s .rail .ri.on{background:var(--ac);color:var(--oa);box-shadow:inset 0 -3px 0 var(--aclip)}
+.s .rail .lr{height:19px;display:flex;align-items:center;opacity:.8}.s .rail .sp{flex:1}
+.s .main{position:absolute;left:78px;top:0;right:0;bottom:0}
+.s .main.full{left:0}
+.s .hd{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px}
+.s .main.full .hd{padding:0 12px 0 16px}
+.s .hd h1{font:500 25px/1 'Pixelify Sans','Noto Sans JP','Hiragino Sans';margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .hd .tt{flex:1;min-width:0}
+.s .hd .tt p{margin:3px 0 0;font-size:12px;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .hd .bk,.s .hd .mo{width:56px;height:48px;flex:none}
+.s .status{display:flex;align-items:center;gap:8px;color:var(--do);font-size:15px;flex:none}
+.s .batt{width:22px;height:12px;border:2px solid var(--do);border-radius:3px;padding:1px;position:relative}
+.s .batt i{display:block;height:100%;background:var(--do);border-radius:1px}
+.s .batt::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:var(--do)}
+.s .eqb{display:flex;gap:2px;align-items:flex-end;height:13px}
+.s .eqb i{width:3px;background:var(--ac)}.s .eqb i:nth-child(1){height:60%}.s .eqb i:nth-child(2){height:100%}.s .eqb i:nth-child(3){height:40%}
+.s .on .eqb i{background:var(--oa)}
+.s .body{position:absolute;left:12px;right:12px;top:56px;bottom:32px;overflow:hidden}
+.s .main.full .body{left:16px;right:16px}
+.s .row{height:52px;border-radius:10px;display:flex;align-items:center;gap:11px;padding:0 12px;border:2px solid transparent;white-space:nowrap}
+.s .row.two{height:60px}
+.s .row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s .row .nt{font:500 12.5px/1 Inter,sans-serif;color:var(--dm);flex:none}
+.s .row.foc{background:var(--bt);box-shadow:none}
+.s .row.foc .nm{color:var(--ac)}.s .row.foc .nt{color:var(--do)}
+.s .chip{height:40px;border-radius:9px;padding:0 12px;background:var(--tr);display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--do);white-space:nowrap}
+.s .chip.on{background:var(--ac);color:var(--oa)}
+.s .pill{font:700 11px/1 Inter,sans-serif;background:var(--ac);color:var(--oa);border-radius:5px;padding:3px 6px;display:inline-flex;gap:3px;align-items:center;flex:none}
+.s .pill.n{background:var(--tr);color:var(--tx)}
+.s .pill.r{background:color-mix(in srgb,var(--dg) 20%,transparent);color:var(--dg)}
+.s .bar{height:6px;border-radius:3px;background:var(--tr);overflow:hidden}
+.s .bar i{display:block;height:100%;background:var(--ac)}
+.s .mini{position:absolute;left:12px;right:12px;bottom:36px;height:52px;border-radius:10px;background:var(--sf);border:2px solid var(--ac);display:flex;align-items:center;gap:10px;padding:0 10px 0 4px;overflow:hidden;white-space:nowrap}
+.s .main.full .mini{left:16px;right:16px}
+.s .mini .pp{width:56px;height:42px;border-radius:8px;background:var(--bt);display:grid;place-items:center;color:var(--ac);flex:none}
+.s .mini .ln{position:absolute;left:0;bottom:0;height:3px;background:var(--ac)}
+.s .veil{position:absolute;inset:0;background:var(--veil)}
+.s .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border:2px solid var(--eds);border-bottom:0;border-radius:18px 18px 0 0;padding:0 14px;animation:up .16s ease-out}
+.s .sheet .grab{width:44px;height:4px;border-radius:2px;background:var(--pr);margin:7px auto 0}
+.s .sheet h2{font:500 20px/1 'Pixelify Sans';margin:0;color:var(--ac)}
+.s .sheet .sh{height:54px;display:flex;align-items:center;gap:10px}
+.s .sheet .row{height:46px}
+.s .gl{font:600 11px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--dm)}
+.s .step{display:flex;align-items:center;gap:8px;color:var(--tx)}
+.s .step b{min-width:118px;text-align:center;font-weight:500}
+.s .sw{width:40px;height:22px;border-radius:11px;background:var(--tr);border:2px solid var(--ed);position:relative;flex:none}
+.s .sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:7px;background:var(--dm)}
+.s .sw.on{background:var(--ac);border-color:var(--aced)}.s .sw.on::after{left:20px;background:var(--oa)}
+.s .sl{flex:1;height:14px;border-radius:7px;background:var(--tr);position:relative}
+.s .sl i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--ac)}
+.s .sl u{position:absolute;top:-5px;width:8px;height:24px;border-radius:3px;background:var(--tx);margin-left:-4px}
+.s .off{opacity:.45}
+.s .cover{border-radius:5px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:9px 8px;color:#fff;font-family:Lora,Georgia,serif;box-shadow:inset 4px 0 0 rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.08);flex:none}
+.s .cover b{font-weight:600;line-height:1.15}.s .cover small{font:500 9.5px/1.2 Inter,sans-serif;opacity:.85}
+.s .bk1{background:linear-gradient(160deg,#2f6fb0,#16365e)}.s .bk2{background:linear-gradient(160deg,#7a3b8f,#35183f)}.s .bk3{background:linear-gradient(160deg,#b8552d,#5c2410)}
+.s .bk4{background:linear-gradient(160deg,#2f8f6a,#11402e)}.s .bk5{background:linear-gradient(160deg,#a8892b,#4e3d0c)}.s .bk6{background:linear-gradient(160deg,#4a4e69,#1c1e2c)}
+.s .bk7{background:linear-gradient(160deg,#a33a4d,#47121d)}.s .bk8{background:linear-gradient(160deg,#3d7f95,#123440)}
+/* generated pictures */
+.s .sc-meadow{background:radial-gradient(circle at 78% 24%,#fff3b0 0 5%,rgba(255,243,176,.35) 6% 11%,transparent 12%),radial-gradient(120% 62% at 25% 118%,#57a639 0 60%,transparent 60.5%),radial-gradient(100% 56% at 88% 116%,#3d8a33 0 60%,transparent 60.5%),linear-gradient(#59b6ec,#cbeeff 72%)}
+.s .sc-dusk{background:linear-gradient(152deg,transparent 0 63%,#1d1730 63.3%),linear-gradient(205deg,transparent 0 58%,#2e2547 58.3%),linear-gradient(170deg,transparent 0 50%,#463763 50.3% 100%),radial-gradient(circle at 62% 46%,#ffe2a8 0 4%,transparent 4.5%),linear-gradient(#241a45,#8c4a6b 45%,#ef9a62 70%,#f6d08a)}
+.s .sc-steel{background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(10,16,26,.9) 34px 58px,transparent 58px 70px,rgba(10,16,26,.8) 70px 108px) 0 100%/100% 46% no-repeat,linear-gradient(#16263a,#49708f 70%,#9bb7c9)}
+.s .sc-sea{background:radial-gradient(circle at 70% 30%,#fdf6d8 0 6%,transparent 6.5%),linear-gradient(transparent 0 58%,#143a5c 58% 100%),linear-gradient(#0c1a33,#28507a 58%)}
+.s .sc-art{background:conic-gradient(from 210deg at 50% 55%,#ffd23f,#ff9f43,#f0645a,#7a3b8f,#2f6fb0,#2f8f6a,#ffd23f)}
+.s .tgrad{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.55) 58%,#000 92%)}
+.s .tk{font:600 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.s .tmeta{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font:500 14px/1.2 Inter,sans-serif;margin:0}
+.s .tmeta dt{color:var(--dm)}.s .tmeta dd{margin:0}
+.s .tsub{position:absolute;left:0;right:0;bottom:34px;text-align:center;font:600 24px/1.25 Inter,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+.s .onpic{--tx:#e8e2d3;--do:#aba597;--dm:#8f8a80;--ac:var(--pac);--oa:#000;--tr:rgba(255,255,255,.2);color:var(--tx)}
+.s .tnote{position:absolute;left:20px;right:20px;bottom:26px;background:var(--sf);border:2px solid var(--ru);border-radius:18px;padding:13px 18px;text-align:center}
+.s .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Console UI: the main menu ---------- */
+.s .mhd{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px}
+.s .mhd .bm{width:30px;height:30px;border-radius:8px;background:var(--ac);color:var(--oa);display:grid;place-items:center;flex:none}
+.s .strip{position:absolute;left:16px;right:16px;top:60px;height:86px;border-radius:14px;background:var(--sf);border:2px solid var(--eds);display:flex;align-items:center;gap:14px;padding:0 12px 0 10px}
+.s .strip.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:var(--bt)}
+.s .strip .th{width:100px;height:64px;border-radius:8px;flex:none;position:relative;overflow:hidden}
+.s .strip .tx{flex:1;min-width:0}
+.s .strip .ttl{font-size:21px;margin:5px 0 4px}
+.s .strip.on .ttl{color:var(--ac)}
+.s .strip .go{width:122px;height:54px;flex:none;font-size:16px}
+.s .mgrid{position:absolute;left:16px;right:16px;top:156px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.s .mt{position:relative;height:137px;border-radius:14px;background:var(--sf);border:2px solid var(--eds);padding:14px 13px 13px 14px;display:flex;flex-direction:column;min-width:0}
+.s .mt.w2{grid-column:span 2}
+.s .mt .mn{font-size:21px;margin-top:auto}
+.s .mt .ms{font:500 12.5px/1.2 Inter,sans-serif;color:var(--dm);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .mt.on{background:var(--ac);border-color:var(--aced);box-shadow:inset 0 -4px 0 var(--aclip);color:var(--oa);animation:pop .12s ease-out}
+.s .mt.on .ms{color:var(--oa);opacity:.74}
+.s .mt .wm{position:absolute;right:11px;top:11px;width:12px;height:12px;border-radius:3px;background:var(--dg)}
+.s .mt.on .wm{box-shadow:0 0 0 2px var(--ac)}
+.s .mt .kc{position:absolute;right:11px;top:12px}
+/* the section strip: the rail laid along the top, shown only while L / R step */
+.s .secs{position:absolute;left:0;right:0;top:0;height:54px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:5px;border-bottom:1px solid var(--ru);animation:down .12s ease-out;z-index:2}
+.s .secs .sc{height:40px;min-width:44px;justify-content:center;padding:0 11px;border-radius:9px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--do);background:var(--tr)}
+.s .secs .sc.on{background:var(--ac);color:var(--oa);box-shadow:inset 0 -3px 0 var(--aclip)}
+.s .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.s .rc{border-radius:12px;background:var(--sf);border:2px solid var(--eds);overflow:hidden;position:relative;height:148px}
+.s .rc .pic{height:84px;position:relative}
+.s .rc .t{font-size:15px;margin:9px 9px 4px}
+.s .rc .n{font:500 12px/1 Inter,sans-serif;color:var(--dm);margin:0 9px}
+.s .rc .ln{position:absolute;left:0;bottom:0;height:3px;background:var(--ac)}
+.s .rc.foc .t{color:var(--ac)}
+.s .stile{height:58px;border-radius:14px;background:var(--sf);border:2px solid var(--eds);display:flex;align-items:center;gap:12px;padding:0 14px;min-width:0}
+.s .stile.foc{color:var(--ac)}
+.s .mos{width:44px;height:44px;border-radius:7px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;flex:none}
+.s .cv.foc{outline:3px solid var(--ac);outline-offset:2px;border-radius:5px}
+.s .wire{width:150px;height:112px;border-radius:8px;border:2px solid var(--eds);background:var(--bg);position:relative;overflow:hidden;flex:none}
+.s .wire.on{border-color:var(--ac)}
+.s .wire i{position:absolute;background:var(--pr);border-radius:3px}
+.s .wire i.y{background:var(--ac)}
+/* first launch */
+.s .dots{display:flex;gap:5px;align-items:center}.s .dots i{width:8px;height:8px;border-radius:4px;background:var(--pr)}.s .dots i.on{background:var(--ac);width:22px}
+.s .ch{position:absolute;top:122px;width:299px;height:236px;border-radius:14px;background:var(--sf);border:2px solid var(--eds);padding:16px 16px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.s .ch.on{background:var(--bt);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.s .ch .cn{font-size:21px;display:flex;align-items:center;gap:8px;margin-top:auto}
+.s .ch.on .cn{color:var(--ac)}
+.s .ch .cd{font:500 12.5px/1.45 Inter,sans-serif;color:var(--dm);margin-top:6px;min-height:36px}
+.s .ch.on .cd{color:var(--do)}
+.s .rd{width:14px;height:14px;border-radius:7px;border:2px solid var(--ed);flex:none}
+.s .ch.on .rd{border-color:var(--ac);background:radial-gradient(var(--ac) 0 3px,transparent 3.5px)}
+@keyframes pop{from{transform:scale(.965)}to{transform:none}}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes down{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fwd{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes back{from{transform:translateX(-18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:.25}to{opacity:1}}
+.s .view{position:absolute;inset:0}
+.s .view.fwd{animation:fwd .15s ease-out}.s .view.back{animation:back .15s ease-out}.s .view.fade{animation:fade .18s ease-out}
+@media (prefers-reduced-motion:reduce){.s *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+	<div class="brand"><div class="logo"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></div>Console UI</div>
+	<p>A main menu instead of the rail of sections (formerly called Big Picture in this doc). Clickable: keys below, or tap the bottom panel.</p>
+	<h4>Screens</h4><div id="navscreens"></div>
+	<h4>First launch</h4><div id="navfirst"></div>
+	<h4>What plays</h4><div class="seg" data-set="play"><button data-v="none">Nothing</button><button data-v="video">Video</button><button data-v="music">Song</button></div>
+	<h4>Library</h4><div class="seg" data-set="lib"><button data-v="full">Full</button><button data-v="empty">Empty</button></div>
+	<h4>Names</h4><div class="seg" data-set="names"><button data-v="plain">Plain</button><button data-v="long">Long + CJK</button></div>
+	<h4>Theme · <span id="thname"></span></h4><div class="sws" id="themes"></div>
+	<h4>Shell</h4><div class="seg" data-set="bp"><button data-v="1">Console UI</button><button data-v="0">Normal</button></div>
+</nav>
+<div class="stage"><div class="device">
+	<div class="lbl"><span>Top screen</span><span>640 × 480</span></div>
+	<div class="panel"><div class="s top" id="top"></div></div>
+	<div class="hinge"></div>
+	<div class="panel"><div class="s bot" id="bot"></div></div>
+	<div class="lbl b"><span>Bottom screen · touch</span><span id="where"></span></div>
+</div></div>
+<aside class="notes">
+	<h2 id="nname"></h2><p class="why" id="nwhy"></p>
+	<div class="keys" id="nkeys"></div>
+	<div class="sub">The handheld's buttons (and the keyboard key for each)</div>
+	<div class="pad" id="pad"></div>
+	<p class="say">Both layouts: L / R step the tabs of the open place (as Files' tabs do today), L2 / R2 step the places. The stick's click (L3: Like) and the volume keys are not wired here.</p>
+</aside>
+</div>
+<script>
+// ---------- icons and small pieces (docs/redesign/src/kit.js) ----------
+const P={home:'M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10',folder:'M3 6h7l2 3h9v10H3z',playlist:'M4 6h13M4 11h13M4 16h7M16 20v-7h4',
+book:'M4 5h7l1 1 1-1h7v13h-7l-1 1-1-1H4zM12 6v13',manga:'M4 4h16v12h-9l-4 4v-4H4zM8 8h8M8 12h5',
+network:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',sliders:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4h4V5zM6 15v4h4v-4z',
+video:'M3 5h18v14H3zM10 9v6l5-3z',music:'M9 18V5l10-2v13M9 18H5v-3h4M19 16h-4v-3h4',doc:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',heart:'M12 20 4 12V7l3-3h3l2 2 2-2h3l3 3v5z',plus:'M12 5v14M5 12h14',
+play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',prev:'M5 4h3v16H5zM20 4v16L9 12z',next:'M16 4h3v16h-3zM4 4v16l11-8z',stop:'M5 5h14v14H5z',rew:'M11 6l-7 6 7 6zM20 6l-7 6 7 6z',ff:'M13 6l7 6-7 6zM4 6l7 6-7 6z',
+list:'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11',more:'M4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z',sun:'M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+moon:'M20 14v3l-3 3H9l-5-5V9l3-4h3v6l3 3z',info:'M4 4h16v16H4zM12 11v6M12 7h.01',ext:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',chevR:'M9 5l7 7-7 7',chevL:'M15 5l-7 7 7 7',chevU:'M5 15l7-7 7 7',globe:'M8 3h8l5 5v8l-5 5H8l-5-5V8zM3 12h18M12 3c-4 4-4 14 0 18M12 3c4 4 4 14 0 18',
+wifi:'M2 9l10-5 10 5M6 13l6-3 6 3M11 17h2',power:'M12 3v9M7 6l-3 4v5l4 5h8l4-5v-5l-3-4',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',clock:'M4 4h16v16H4zM12 7v5h4',
+card:'M6 3h8l4 4v14H6zM9 6v3M12 6v3',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18h2',refresh:'M20 12v5l-3 3H7l-3-3V7l3-3h9M13 1l3 3-3 3',check:'M4 12l5 5L20 6',
+speaker:'M4 9h4l5-4v14l-5-4H4zM16 9v6M19 6v12',eyeoff:'M3 3l18 18M2 12l5-6h10l5 6-5 6H7z',tv:'M3 4h18v13H3zM8 21h8M12 17v4'};
+P['heart-f']=P.heart;
+const FILL=new Set(['play','pause','prev','next','stop','rew','ff','more','heart-f']);
+const ico=(n,s=20,st='')=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" style="${st}" ${FILL.has(n)?'fill="currentColor" stroke="none"':`fill="none" stroke="currentColor" stroke-width="${s>30?2:2.3}"`}><path d="${P[n]||''}"/></svg>`;
+const cap=k=>`<b class="cap">${k}</b>`;
+const caps=k=>k.split('/').map(cap).join('');
+const hints=a=>`<div class="hints">${a.filter(Boolean).map(([k,l])=>`<span>${caps(k)}${l}</span>`).join('')}</div>`;
+const pill=(t,tone='')=>`<span class="pill ${tone}">${t}</span>`;
+const tHint=a=>`<div class="in fx" style="gap:16px;font-size:13.5px;color:var(--do)">${a.map(([k,l])=>`<span class="fx" style="gap:6px">${caps(k)}${l}</span>`).join('')}</div>`;
+const tBrand=()=>`<div class="ab fx" style="left:20px;top:16px;gap:8px"><div style="width:22px;height:22px;border-radius:6px;background:var(--ac);display:grid;place-items:center;color:var(--oa)">${ico('play',12)}</div><span style="font-size:15px;color:var(--ac)">Banana Player</span></div>`;
+const cover=(c,t,a,w=96,h=136)=>`<div class="cover ${c}" style="width:${w}px;height:${h}px"><b style="font-size:${Math.max(11.5,w/7.6)}px">${t}</b><small>${a}</small></div>`;
+// a file name is cut in its middle, keeping its ending (components.md, List row); a wide glyph counts as two
+function midcut(s,max){const w=c=>c.charCodeAt(0)>0x2e80?2:1;let tot=0;for(const c of s)tot+=w(c);if(tot<=max)return s;const tail=[...s].slice(-9).join('');let room=max-1-[...tail].reduce((n,c)=>n+w(c),0),out='';for(const c of s){if(room-w(c)<0)break;room-=w(c);out+=c}return out+'…'+tail}
+function peaks(n=52,h=96,seed=11){let s=seed,o='';for(let i=0;i<n;i++){s=(s*9301+49297)%233280;const r=s/233280,env=Math.exp(-i/26)*.62+.2,v=Math.max(.06,Math.min(1,(r*.75+.3)*env+(i%6==0?.12:0)));o+=`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end"><i style="height:3px;background:#f1e7c6;margin-bottom:${5+Math.round(r*12)}px"></i><i style="height:${Math.round(v*h)}px;background:var(--ac)"></i></div>`}return `<div style="display:flex;gap:3px;align-items:flex-end;height:${h+24}px">${o}</div>`}
+
+// ---------- state ----------
+const st={screen:'menu',bp:true,theme:'yellow',tab:{},play:'none',lib:'full',names:'plain',sheet:null,sf:0,
+	foc:{menu:0,recent:0,files:0,folder:2,music:0,videos:0,books:0,ext:0,manga:0,about:0,web:0,settings:6,group:1,setup1:0,setup2:0,setupu:0},col:0,chip:0,lid:0,ret:null,secs:false,note:null,anim:''};
+const empty=()=>st.lib=='empty', playing=()=>st.play!='none', long=()=>st.names=='long';
+const LONGT='風の谷の果樹園 第01話 「はじまりの朝」';
+const VID=()=>({title:long()?LONGT:'Big Buck Bunny',pos:'6:12 / 9:56',where:'Videos / Movies',share:62,scene:'sc-meadow'});
+const SONG={title:'Sunny Peel',by:'The Plantains',pos:'1:12 / 3:34',share:34};
+const now=()=>st.play=='music'?{title:SONG.title,line:`${SONG.by} · ${SONG.pos}`,share:SONG.share,kind:'music',scene:'sc-art'}:{title:VID().title,line:`${VID().pos} · ${VID().where}`,share:VID().share,kind:'video',scene:VID().scene};
+// the app's themes (src/theme.cpp): id, name, BG SURFACE BUTTON PRESSED TRACK RULE TEXT DIM DIM_ON ACCENT ON_ACCENT DANGER, edge mix %, rail (0: derived), the dark theme a light one borrows over pictures (-1: itself)
+const THEMES=[
+['yellow','Yellow','000000','121116','26242E','3E3B4A','1E1D24','2A2833','E8E2D3','8F8A80','ABA597','FFD23F','000000','F0645A',30,0,-1],
+['dark','Dark','0B0B0D','17171A','2A2A2F','424249','222226','2E2E34','C2C4CA','8A8C94','A6A8B0','A9C4E6','0B0B0D','F47067',40,0,-1],
+['midnight-blue','Midnight blue','040816','0C142E','1A2649','2C3C6C','131C3A','202C52','E1E7F5','8893B0','A5AFCA','8CC8FF','000000','FF7A70',30,0,-1],
+['dark-purple','Dark purple','0A0612','150E22','2C1F45','3D2C5E','1D1430','2E2147','E6DFF2','938AA8','AEA5C3','B79CFF','0A0612','FF7A70',30,0,-1],
+['dark-red','Dark red','0A0405','190C0E','361D21','4D2A2F','241315','382224','EFE1DD','A08B87','BCA8A4','FF6A6E','000000','FFB224',30,0,-1],
+['pink','Pink','0C060A','1B0F17','301C29','4B2E41','25151F','37222F','F1E2E9','A18B97','BAA5B1','FF8FC7','000000','FFB224',30,0,-1],
+['coffee','Coffee','0D0907','1A1410','30261F','4A3B30','241C17','392D25','EADFCF','9C8E7E','B7A999','E0B070','0D0907','FF7468',30,0,-1],
+['mint','Mint','050D0C','0D1917','1A2E2B','2A4642','132321','213734','DDEBE7','859A95','A1B5B0','6FE0C2','050D0C','FF7A70',30,0,-1],
+['retro-green','Retro green','0A0F08','131B10','22301D','35492D','1A2516','2A3A24','D9E4C8','8A9A7C','A6B598','A6D44A','0A0F08','FF7A6B',30,0,-1],
+['sunset','Sunset','0E0806','1C110D','33211A','4E3328','261812','3A261E','F1E1D2','A38D7E','BDA797','FF9A4D','0E0806','FF6B9D',30,0,-1],
+['candy','Candy','100A14','1C1323','31223D','4C365D','26192F','3A2947','F3E4EE','A08C9C','BBA7B7','7FE0E8','100A14','FF7A70',30,0,-1],
+['sakura','Sakura','FFE6E0','FFF3EF','E8B3CF','C1839F','FACFD8','E8B3CF','561F33','8A5069','6F3C55','852A59','FFE6E0','7A3800',55,'FACFD8',5],
+['light','Light','F7F4EC','FFFDF8','E6E0D2','D0C9B8','DED8C9','D5CEBE','1B1A20','625E56','55514A','7A5200','FFFDF8','A3261D',55,'ECE7DB',0],
+['high-contrast','High contrast','000000','0A0A0A','1E1E1E','3A3A3A','2B2B2B','5E5E5E','FFFFFF','C6C6C6','D8D8D8','FFE14D','000000','FF8A80',50,0,-1]];
+const ti=()=>Math.max(0,THEMES.findIndex(t=>t[0]==st.theme)), themeName=()=>THEMES[ti()][1];
+const hx=h=>[0,2,4].map(n=>parseInt(h.slice(n,n+2),16)), mixc=(a,b,p)=>a.map((v,i)=>Math.round(v+(b[i]-v)*p/100)), css=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+// one theme as the panel's variables: the edge and lip rules are theme.h's (edgeOf, lipOf)
+function varsCss(i){const T=THEMES[i],[bg,sf,bt,pr,tr,ru,tx,dm,dO,ac,oa,dg]=T.slice(2,14).map(hx),e=T[14],pic=THEMES[T[16]<0?i:T[16]];
+	return `--bg:${css(bg)};--sf:${css(sf)};--bt:${css(bt)};--pr:${css(pr)};--tr:${css(tr)};--ru:${css(ru)};--tx:${css(tx)};--dm:${css(dm)};--do:${css(dO)};--ac:${css(ac)};--oa:${css(oa)};--dg:${css(dg)};--ed:${css(mixc(bt,tx,e))};--eds:${css(mixc(sf,tx,e))};--lip:${css(bt.map(v=>Math.round(v*.7)))};--aced:${css(mixc(ac,tx,e))};--aclip:${css(ac.map(v=>Math.round(v*.7)))};--rail:${T[15]?'#'+T[15]:css(mixc(bg,sf,60))};--veil:rgba(${bg},.7);--pac:#${pic[11]};`}
+const ALLSEC=[['recent','Recent','clock'],['files','Files','folder'],['music','Music','music'],['videos','Videos','video'],['books','Books','book'],['ext','Extensions','ext'],['settings','Settings','sliders'],['about','About','info']];
+// Console UI steps all eight places; Normal's rail has six and Settings at its foot
+const SECS=()=>st.bp?ALLSEC:ALLSEC.slice(0,7);
+const secOf=s=>s=='folder'?'files':s=='group'?'settings':s=='manga'?'ext':(s=='web'||s=='about')?(st.bp?'about':'settings'):s;
+const tab=s=>st.tab[s]||0;
+const TILES=()=>{const e=empty();return [
+	{id:'recent',ic:'clock',name:'Recent',note:e?'Nothing yet':'27 played or read'},
+	{id:'files',ic:'folder',name:'Files',note:e?'118 GB free':'2 cards · 2 servers'},
+	{id:'music',ic:'music',name:'Music',note:e?'No songs yet':'214 songs · 5 lists'},
+	{id:'videos',ic:'video',name:'Videos',note:e?'None yet':'9 · 3 unfinished'},
+	{id:'books',ic:'book',name:'Books',note:e?'None yet':'3 reading'},
+	{id:'ext',ic:'ext',name:'Extensions',note:e?'None on':'1 on · Manga'},
+	{id:'settings',ic:'sliders',name:'Settings',note:themeName()+' theme'},
+	{id:'about',ic:'info',name:'About',note:'0.9.0 · up to date'}]};
+
+// ---------- shared frame ----------
+const status=()=>`<div class="status">${playing()?'<span class="eqb"><i></i><i></i><i></i></span>':''}${ico('wifi',16)}<span class="batt"><i style="width:72%"></i></span><span>21:47</span></div>`;
+const RAILS=[['recent','Home','home'],['files','Files','folder'],['music','Music','music'],['videos','Videos','video'],['books','Books','book'],['ext','Extensions','ext']];
+const rail=a=>`<div class="rail"><div class="lr">${cap('L2')}</div>${RAILS.map(([id,n,ic])=>`<div class="ri ${a==id?'on':''}" data-act="go:${id}">${ico(ic,22)}<span>${n}</span></div>`).join('')}<div class="lr">${cap('R2')}</div><div class="sp"></div><div class="ri ${a=='settings'?'on':''}" data-act="go:settings">${ico('sliders',22)}<span>Settings</span></div></div>`;
+const head=o=>`<div class="hd">${o.back===false?'':`<div class="btn bk" data-act="key:B">${ico(o.root&&st.bp?'grid':'chevL',20)}</div>`}<div class="tt"><h1>${o.title}</h1>${o.crumb?`<p class="in">${o.crumb}</p>`:''}</div>${o.right||''}${status()}${o.more===false?'':`<div class="btn mo" data-act="key:X">${ico('more',20)}</div>`}</div>`;
+const minibar=()=>{const n=now();return `<div class="mini" data-act="key:SELECT"><div class="pp">${ico('pause',16)}</div>${ico(n.kind,17,'color:var(--do);flex:none')}<span class="one" style="font-size:15px;min-width:0">${n.title}</span><span class="in dm" style="font-size:12px;flex:none">${n.line}</span><span style="flex:1"></span><span class="in fx" style="font-size:12px;gap:5px;color:var(--do);flex:none">${cap('SELECT')}Now playing</span>${ico('chevR',14,'color:var(--ac)')}<i class="ln" style="width:${n.share}%"></i></div>`};
+const secstrip=a=>`<div class="secs">${cap('L2')}${ALLSEC.map(([id,n,ic])=>`<div class="sc ${a==id?'on':''}" data-act="go:${id}">${ico(ic,18)}${a==id?n:''}</div>`).join('')}${cap('R2')}</div>`;
+// a section's page: with the rail (today) or full width (Console UI)
+function page(sec,o){const r=!st.bp;
+	return (r?rail(sec):'')+`<div class="main ${r?'':'full'}">${head(o)}<div class="body" style="${playing()?'bottom:92px':''}">${o.body}</div>${playing()?minibar():''}${hints(o.hint)}${st.secs&&st.bp?secstrip(sec):''}</div>`}
+const rowsIn=()=>playing()?6:7;
+const win=(a,f,n)=>{const s=Math.max(0,Math.min(f-n+1,a.length-n));return a.slice(Math.max(0,s),Math.max(0,s)+n)};
+const sheet=(h,inner,hint)=>`<div class="veil" data-act="key:B"></div><div class="sheet" style="height:${h}px"><div class="grab"></div>${inner}${hint?hints(hint):''}</div>`;
+const hRoot=()=>st.bp?['B','Main menu']:['B','Home'];
+const hSec=()=>['L2/R2','Section'];
+const hStart=()=>st.bp?['START','Main menu']:['START','Settings'];
+
+// ---------- the top screen ----------
+const tVideo=()=>`<div class="ab ${VID().scene}" style="inset:0"></div><div class="tsub">The orchard is just over that hill.</div>`;
+const tSong=()=>`<div class="ab onpic" style="inset:0;background:#000"><div class="ab sc-art" style="left:60px;top:54px;width:220px;height:220px;border-radius:10px"></div><div class="ab" style="left:312px;top:112px;right:30px"><div style="font-size:28px">${SONG.title}</div><div class="in" style="font-size:17px;margin:10px 0 6px;color:var(--do)">${SONG.by}</div><div class="in dm" style="font-size:14px">Ripe · 2024</div></div><div class="ab" style="left:20px;right:20px;bottom:14px">${peaks()}</div></div>`;
+const tHero=o=>`<div class="ab onpic" style="inset:0"><div class="ab ${o.scene}" style="inset:0"></div><div class="tgrad"></div>${tBrand()}<div class="ab" style="left:28px;right:28px;bottom:26px"><div class="tk">${o.label}</div><div class="one" style="font-size:${o.title.length>16?31:40}px;margin:8px 0 6px;line-height:1.2">${o.title}</div><div class="in" style="font-size:15px;color:var(--do)">${o.line}</div><div class="bar" style="margin:14px 0 12px"><i style="width:${o.share}%"></i></div>${tHint(o.hint)}</div></div>`;
+// a section's hero: its name large, what is in it now, its icon as the picture
+const tSection=o=>`${tBrand()}<div class="ab" style="right:-18px;top:150px;color:var(--ac);opacity:.13">${ico(o.ic,250)}</div>
+	<div class="ab" style="left:36px;top:76px;right:36px"><div style="font-size:52px;line-height:1">${o.name}</div><div class="in" style="font-size:15.5px;line-height:1.45;color:var(--do);margin-top:12px;max-width:400px">${o.text}</div></div>
+	<div class="ab col" style="left:36px;right:36px;top:226px;gap:8px">${(o.rows||[]).map(([lead,a,b,cls])=>`<div class="fx ${cls||''}" style="gap:12px;height:44px;background:var(--sf);border:2px solid var(--ru);border-radius:10px;padding:0 12px 0 8px;max-width:440px">${lead}<span class="one" style="font-size:16px;flex:1;min-width:0">${a}</span><span class="in dm" style="font-size:12.5px;flex:none">${b}</span></div>`).join('')}${o.extra||''}</div>
+	<div class="ab" style="left:36px;bottom:26px">${tHint(o.hint||[['A','Open']])}</div>`;
+const tInfo=o=>`${tBrand()}<div class="ab" style="left:44px;right:44px;top:74px"><div class="tk">${o.label}</div><div style="font-size:28px;margin:10px 0 8px;line-height:1.2;overflow-wrap:anywhere">${o.title}</div><div class="in" style="font-size:14.5px;line-height:1.5;color:var(--do);max-width:500px">${o.text||''}</div>${o.rows?`<dl class="tmeta" style="margin-top:18px">${o.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${o.extra||''}</div>${o.hint?`<div class="ab" style="left:44px;bottom:26px">${tHint(o.hint)}</div>`:''}`;
+const sq=(c,ic)=>`<div class="${c}" style="width:40px;height:30px;border-radius:5px;flex:none;display:grid;place-items:center;color:#fff">${ic?ico(ic,14):''}</div>`;
+const lead=ic=>`<div style="width:40px;height:30px;display:grid;place-items:center;color:var(--ac);flex:none">${ico(ic,20)}</div>`;
+function tTile(id){const e=empty();const T={
+	recent:{ic:'clock',name:'Recent',text:e?'Everything you play or read lands here, ready to pick up where you left it.':'What you played and read last, newest first, each where you left it.',rows:e?[]:[[sq('sc-meadow','video'),VID().title,'6:12 / 9:56'],[sq('sc-art','music'),'Sunny Peel','Played'],[sq('bk1','book'),"Alice's Adventures in Wonderland",'7% read']]},
+	files:{ic:'folder',name:'Files',text:'Every folder on your cards, and the computers and servers on your Wi-Fi.',rows:e?[[lead('card'),'This card','118 GB free of 128']]:[[lead('card'),'This card','21 GB free of 128'],[lead('card'),'Second card','87 GB free of 256'],[lead('network'),'Media on NAS','Online · SMB']]},
+	music:{ic:'music',name:'Music',text:e?'Songs on your cards show here by song, album and artist, with your playlists.':'Every song on your cards, by song, album and artist. Your playlists and Liked are here too.',rows:e?[]:[[lead('music'),'214 songs','31 albums · 12 artists'],[lead('heart-f'),'Liked','42 songs'],[lead('playlist'),long()?'雨の日曜日のための静かな音楽':'Road songs','18 songs']]},
+	videos:{ic:'video',name:'Videos',text:e?'Videos on your cards show here with their pictures and how far you got.':'Every video on your cards, the unfinished ones first.',rows:e?[]:[[sq('sc-meadow','video'),VID().title,'6:12 / 9:56'],[sq('sc-dusk','video'),'Dusk over the ridge','Not finished'],[sq('sc-steel','video'),'Steel city nights','1:02 / 48:10']]},
+	books:{ic:'book',name:'Books',text:e?'EPUB, PDF, TXT and comics on your cards show here with their covers.':'Books, PDFs and comics with their covers, each at your page.',extra:e?'':`<div class="fx" style="gap:12px;margin-top:2px">${cover('bk1',"Alice's Adventures",'L. Carroll',84,118)}${cover('bk5','Handheld Field Guide','A. Peel',84,118)}${cover('bk4','The Orchard Almanac','M. Grove',84,118)}</div>`},
+	ext:{ic:'ext',name:'Extensions',text:e?'Extras you can turn on. None is on yet.':'Extras you turned on.',rows:[[lead('manga'),'Manga reader',e?'Off':st.play=='video'?'On · stops the video':'On · 2 new chapters',e?'off':'']]},
+	settings:{ic:'sliders',name:'Settings',text:'Playback, subtitles, sound, reading, screens, updates.',rows:[[lead('sun'),'Theme',themeName()],[lead('grid'),'Layout','Console UI'],[lead('tv'),'When the lid closes',st.lid?'Keep playing':'Pause']]},
+	about:{ic:'info',name:'About',text:'The version, updates, the Web dashboard\'s address, credits.',rows:[[lead('refresh'),'Banana Player 0.9.0','Up to date'],[lead('globe'),'Web dashboard','On · 192.168.1.50:8080']]}};
+	return tSection(T[id])}
+const tWelcome=()=>`${tBrand()}<div class="ab" style="left:44px;right:44px;top:84px"><div style="font-size:40px;line-height:1.1">Nothing played yet</div><div class="in" style="font-size:15.5px;color:var(--do);margin:12px 0 22px">Three ways to get something on here:</div>
+	${[['card','Copy files to a card','Videos go in roms/videos; music, books and comics anywhere.'],['qr','Send from your phone','Turn on the Web dashboard (F) and scan its code.'],['network','Play from your network','Add a computer or a NAS in Files › Network.']].map(([ic,a,b],i)=>`<div class="fx" style="gap:14px;margin-bottom:14px"><div style="width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--oa);display:grid;place-items:center;font-size:18px;flex:none">${i+1}</div><div><div style="font-size:18px">${a}</div><div class="in dm" style="font-size:13.5px;margin-top:3px">${b}</div></div></div>`).join('')}</div><div class="ab" style="left:44px;bottom:26px">${tHint([['A','Open Files']])}</div>`;
+const wire=(big,on)=>`<div class="col" style="gap:8px;align-items:center"><div class="wire ${on?'on':''}">${big?`<i style="left:8px;top:8px;right:8px;height:22px"></i>${[0,1,2,3,4,5,6,7].map(n=>`<i class="${n==1?'y':''}" style="left:${8+(n%4)*34}px;top:${38+Math.floor(n/4)*34}px;width:28px;height:28px"></i>`).join('')}`:`<i style="left:0;top:0;bottom:0;width:22px;border-radius:0;background:var(--tr)"></i><i class="y" style="left:4px;top:22px;width:14px;height:12px"></i>${[0,1,2,3,4].map(n=>`<i style="left:30px;right:8px;top:${12+n*19}px;height:13px"></i>`).join('')}`}</div><span class="in" style="font-size:12.5px;color:${on?'var(--ac)':'var(--dm)'}">${big?'Console UI':'Normal'}</span></div>`;
+
+// ---------- screens ----------
+const FILES=()=>[
+	{up:1},
+	{ic:'video',n:'Apples and acorns.mp4',t:'0:14 · 4.6 MB',len:'0:14',size:'4.6 MB'},
+	{ic:'video',n:'Big Buck Bunny.mkv',t:'at 6:12 / 9:56 · 332 MB',len:'9:56',size:'332 MB',cur:1},
+	{ic:'video',n:'The.Grand.Orchard.Expedition.2019.Directors.Cut.Remastered.1080p.x264.AAC.mkv',t:'1:52:08 · 2.1 GB',len:'1:52:08',size:'2.1 GB'},
+	{ic:'video',n:'風の谷の果樹園 第01話 「はじまりの朝」 [1080p].mkv',t:'23:40 · 412 MB',len:'23:40',size:'412 MB'},
+	{ic:'video',n:'밤의 바나나 농장 (Banana Farm at Night).mp4',t:'12:05 · 198 MB',len:'12:05',size:'198 MB'},
+	{ic:'video',n:'حديقة الموز عند الفجر.mp4',t:'8:31 · 140 MB',len:'8:31',size:'140 MB'},
+	{ic:'video',n:'Meadow morning.mp4',t:'0:14 · 5.1 MB',len:'0:14',size:'5.1 MB'},
+	{ic:'doc',n:'Meadow morning.srt',t:'2 KB',len:'',size:'2 KB',dim:1}];
+const ROOTS=()=>tab('files')==1?(empty()?[['plus','Add connection…','A computer or a NAS on your Wi-Fi','add'],['network','Find on the network','','add']]:[['network','Media on NAS','Online · SMB','net'],['network','Attic PC','Offline','net off'],['plus','Add connection…','','add']])
+	:empty()?[['card','This card','Nothing on it yet · 118 GB free','card']]:[['card','This card','21 GB free of 128','card'],['card','Second card','87 GB free of 256','card']];
+const PLS=()=>empty()?[]:[['heart-f','Liked','42 songs · 2 h 31 min'],['playlist','Road songs','18 songs · 1 h 04 min'],['playlist',long()?'雨の日曜日のための静かな音楽 (quiet music for a rainy Sunday), volume two':'Rainy Sunday','23 songs · 1 h 22 min'],['playlist','Bunny shorts','6 videos · 41 min'],['playlist','Workout','31 songs · 1 h 48 min']];
+const RECENT=()=>[['sc-meadow',VID().title,'6:12 / 9:56',62,'video'],['sc-art','Sunny Peel','Played · 3:34',100,'music'],['bk1',"Alice's Adventures…",'7% read',7,'book'],['sc-dusk','Dusk over the ridge','Not finished · 4:12',28,'video'],['bk5','Handheld Field Guide','Page 3 of 48',6,'doc'],['sc-sea','Low tide','Played · 4:02',100,'music'],['sc-steel','Steel city nights','1:02 / 48:10',3,'video'],['bk7','Peel Runner','ch. 41 · p. 12',40,'book']];
+const recF=()=>{const K=[null,['video'],['music'],['book','doc']][tab('recent')];return RECENT().filter(r=>!K||K.includes(r[4]))};
+const GROUPS=[['play','Playback','Resume · Next file on'],['doc','Subtitles','English · Medium'],['music','Music & sound','Art + visualizer'],['sun','Photos','Slideshow 5 s'],['book','Reading','Match theme'],['folder','Files & history','History on'],['tv','Power & screens','LAYOUT'],['globe','Web dashboard','On · 1 browser'],['refresh','Updates','0.9.0 · up to date'],['info','About','']];
+const BOOKS=[['bk1',"Alice's Adventures",'L. Carroll'],['bk5','Handheld Field Guide','A. Peel'],['bk4','The Orchard Almanac','M. Grove'],['bk3','Clay & Ember','R. Kiln'],['bk6','Quiet Machines','T. Wren'],['bk2','Night Orchard','vol. 1'],['bk8','Tidewatch','vol. 2'],['bk7','Peel Runner','vol. 9']];
+const bookF=()=>[BOOKS,BOOKS.slice(0,3),BOOKS.slice(5)][tab('books')];
+const SONGS=()=>[['Sunny Peel','The Plantains · Ripe','3:34'],['Low tide','Harbour Lights · Slack Water','4:02'],['Peel away','The Plantains · Ripe','2:58'],['Second breakfast','Marmalade Sky · Toast','3:21'],[long()?'雨の日曜日のための静かな音楽 (quiet music for a rainy Sunday)':'Rainy Sunday','Quiet Rooms · Indoors','5:12'],['Orchard road','Harbour Lights · Slack Water','3:47'],['Green banana blues','The Plantains · Unripe','4:40'],['Night shift','Marmalade Sky · Toast','3:05']];
+const ALBUMS=[['sc-art','Ripe','The Plantains · 11 songs'],['sc-sea','Slack Water','Harbour Lights · 9 songs'],['sc-dusk','Toast','Marmalade Sky · 12 songs'],['sc-steel','Indoors','Quiet Rooms · 8 songs'],['sc-meadow','Unripe','The Plantains · 10 songs'],['sc-dusk','Slow fruit','Harbour Lights · 9 songs']];
+const ARTISTS=[['The Plantains','3 albums · 31 songs'],['Harbour Lights','2 albums · 18 songs'],['Marmalade Sky','1 album · 12 songs'],['Quiet Rooms','1 album · 8 songs']];
+const VIDEOS=()=>[['sc-meadow',VID().title,'6:12 / 9:56',62],['sc-dusk','Dusk over the ridge','Not finished · 4:12',28],['sc-steel','Steel city nights','1:02 / 48:10',3],['sc-sea','The Grand Orchard Expedition (Director\'s Cut)','1:52:08',0],['sc-meadow','Apples and acorns','0:14',0],['sc-dusk','밤의 바나나 농장','12:05',0],['sc-sea','حديقة الموز عند الفجر','8:31',0],['sc-meadow','Meadow morning','0:14',0]];
+const VFOLD=[['Movies','7 videos · Videos'],['Shorts','2 videos · Second card']];
+const emptyState=(ic,t,x,k1,k2)=>`<div class="col" style="align-items:center;text-align:center;padding-top:${playing()?10:38}px"><div class="dm">${ico(ic,54)}</div><div style="font-size:24px;margin:14px 0 8px">${t}</div><div class="in dm" style="font-size:13.5px;line-height:1.5;max-width:400px">${x}</div><div class="fx" style="gap:8px;margin-top:20px"><div class="btn acc" style="width:200px;height:56px;font-size:16px" ${k1[2]?`data-act="${k1[2]}"`:''}>${k1[0]}${cap('A')}</div>${k2?`<div class="btn" style="width:200px;height:56px;font-size:16px">${k2[0]}${cap('Y')}</div>`:''}</div></div>`;
+// a section's tabs: L / R in both layouts, as Files' tabs today
+const tabRow=(s,labels)=>`<div class="fx" style="gap:6px;margin:2px 0 10px">${cap('L')}${labels.map((c,i)=>`<span class="chip ${i==tab(s)?'on':''}" data-act="tab:${i}">${c}</span>`).join('')}${cap('R')}</div>`;
+const hTab=()=>['L/R','Tab'];
+const cards=(A,f,a)=>{const rows=playing()?1:2,pg=rows*4,start=Math.floor(f/pg)*pg;return `<div class="cards">${A.slice(start,start+pg).map((r,j)=>{const i=start+j;return `<div class="rc ${i==f?'foc':''}" data-act="${a}:${i}" ${rows==1?'style="height:140px"':''}><div class="pic ${r[0]}" ${rows==1?'style="height:76px"':''}>${r[4]?`<span class="pill n ab" style="left:6px;top:6px">${ico(r[4],12)}</span>`:''}</div><div class="t one">${r[1]}</div><div class="n one">${r[2]}</div>${r[3]?`<i class="ln" style="width:${r[3]}%"></i>`:''}</div>`}).join('')}</div>`};
+const gridMove=(k,f,n,c=4)=>{if(k=='LEFT'&&f%c>0)f--;if(k=='RIGHT'&&f%c<c-1&&f<n-1)f++;if(k=='UP'&&f>=c)f-=c;if(k=='DOWN'&&f+c<n)f+=c;return f};
+const listMove=(k,f,n)=>Math.max(0,Math.min(n-1,f+(k=='UP'?-1:k=='DOWN'?1:0)));
+const tabKey=(k,s,n)=>{if(k=='TABL'||k=='TABR'){stepTab(s,n,k=='TABL'?-1:1);return true}return false};
+const coverGrid=(A,f,a)=>{const n=st.bp?6:5,w=st.bp?90:94;return `<div style="display:grid;grid-template-columns:repeat(${n},${w}px);justify-content:space-between;gap:14px 0;padding:4px 3px">${A.map((b,i)=>`<div class="cv ${i==f?'foc':''}" data-act="${a}:${i}">${cover(b[0],b[1],b[2],w,playing()?112:126)}</div>`).join('')}</div>`};
+const tCover=(b,label,line,hint)=>`${tBrand()}<div class="ab" style="left:36px;top:66px">${cover(b[0],b[1],b[2],196,278)}</div><div class="ab" style="left:262px;top:84px;right:30px"><div class="tk">${label}</div><div style="font-size:28px;margin:10px 0 8px;line-height:1.2">${b[1]}</div><div class="in" style="font-size:14.5px;color:var(--do)">${line}</div><div style="margin-top:26px">${tHint(hint)}</div></div>`;
+
+const S={
+menu:{name:'Main menu',why:'Where the app opens in Console UI. The top row is the one thing most likely wanted: what plays now, or what to continue. Under it the eight places as large tiles, each saying what is in it. The accent fill (the theme\'s accent: try the swatches) marks what A acts on, here and nowhere else. With nothing playing, the top screen shows the focused entry large, in the theme; while something plays it stays on the top screen untouched.',
+	keys:[['A','Resume / go to the player (top row), or open the focused place'],['D-pad','Move. Up from the tiles reaches the top row; Down returns to the column you left'],['B','Back to where START was pressed; from the root, asks to quit (Cancel first)'],['START','Back to where it was pressed (it toggles the menu)'],['SELECT','The player, while something plays'],['X','More: Quick settings, Web dashboard, Back to Normal, Quit'],['F','Quick settings'],['Touch','Tap a tile or the top row; its play mark pauses; ⋯ is More']],
+	top(){if(st.foc.menu==0)return empty()?tWelcome():tHero({scene:VID().scene,label:'Continue watching',title:VID().title,line:`Left at 6:12 of 9:56 · ${VID().where} · This card`,share:62,hint:[['A','Resume']]});return tTile(TILES()[st.foc.menu-1].id)},
+	bottom(){const f=st.foc.menu,e=empty(),n=now(),T=TILES();
+		const strip=playing()?`<div class="strip ${f==0?'on':''}" data-act="strip"><div class="btn" data-act="pause" style="width:56px;height:54px;flex:none;color:var(--ac)">${ico('pause',18)}</div><div class="th ${n.scene}" style="${n.kind=='music'?'width:64px':''}"></div><div class="tx"><div class="fx" style="gap:7px"><span class="eqb"><i></i><i></i><i></i></span><span class="gl">Now playing</span></div><div class="ttl one">${n.title}</div><div class="in dm one" style="font-size:12.5px">${n.line}</div><div class="bar" style="margin-top:7px;height:4px"><i style="width:${n.share}%"></i></div></div><div class="btn go ${f==0?'acc':''}">Player${cap('SELECT')}</div></div>`
+			:e?`<div class="strip ${f==0?'on':''}" data-act="strip"><div style="width:64px;height:64px;border-radius:10px;background:var(--tr);display:grid;place-items:center;color:var(--dm);flex:none">${ico('folder',30)}</div><div class="tx"><div class="ttl" style="margin-top:0">Nothing played yet</div><div class="in dm" style="font-size:12.5px;line-height:1.4">Pick something in Files, or send it from your phone.</div></div><div class="btn go ${f==0?'acc':''}">Open Files</div></div>`
+			:`<div class="strip ${f==0?'on':''}" data-act="strip"><div class="th ${VID().scene}"><span class="pill ab" style="left:5px;top:5px">VIDEO</span></div><div class="tx"><div class="gl">Continue</div><div class="ttl one">${VID().title}</div><div class="in dm one" style="font-size:12.5px">${VID().pos} · ${VID().where}</div><div class="bar" style="margin-top:7px;height:4px"><i style="width:62%"></i></div></div><div class="btn go ${f==0?'acc':''}">${ico('play',15)}Resume</div></div>`;
+		const verb=f==0?(playing()?'Player':e?'Open Files':'Resume'):'Open';
+		return `<div class="mhd"><div class="bm">${ico('play',15)}</div><span style="font-size:22px;flex:1">Banana Player</span>${status()}<div class="btn" data-act="key:X" style="width:56px;height:48px;flex:none">${ico('more',20)}</div></div>${strip}
+		<div class="mgrid">${T.map((t,i)=>`<div class="mt ${f==i+1?'on':''}" data-act="tile:${i}">${ico(t.ic,40)}<div class="mn">${t.name}</div><div class="ms">${t.note}</div></div>`).join('')}</div>
+		${hints([['A',verb],['B',st.ret?'Back':'Quit'],['X','More'],playing()&&f!=0?['SELECT','Player']:null,st.ret?['START','Back']:null,['F','Quick']])}`},
+	on(k){const n=8;let f=st.foc.menu;
+		if(k=='A'){if(f==0)return act('strip');return act('tile:'+(f-1))}
+		if(k=='B'||k=='START'){if(st.ret){const r=st.ret;st.ret=null;return go(r,'back')}if(k=='B'){st.sheet='quit';st.sf=0}return}
+		if(k=='X'){st.sheet='more-menu';st.sf=0;return}
+		if(f==0){if(k=='DOWN')st.foc.menu=1+Math.min(st.col,n-1)}
+		else{const i=f-1;if(k=='UP'&&i<4)st.foc.menu=0;else st.foc.menu=1+gridMove(k,i,n);if(st.foc.menu>0)st.col=(st.foc.menu-1)%4}}},
+
+recent:{name:'Recent',why:'Home without the rail. Its Continue card moved up to the main menu, so the place is Recent itself: its four filters are tabs (L / R), and the cards are a third larger, four across. In Normal this same page is Home.',
+	keys:[['A','Resume the card'],['B','Main menu, the cursor on Recent'],['L/R','Tab: All / Videos / Music / Books'],['L2/R2','Previous / next place (the strip of places shows for a moment)'],['Y','The card\'s menu'],['X','More: Clear Recent…'],['START','Main menu']],
+	top(){if(empty())return tInfo({label:'Recent',title:'Nothing here yet',text:'What you play or read shows here, newest first, with how far you got.'});const r=recF()[st.foc.recent];return r[4]=='video'||r[4]=='music'?tHero({scene:r[0],label:r[4]=='video'?'Continue watching':'Play again',title:r[1],line:r[2],share:r[3],hint:[['A',r[3]<100?'Resume':'Play'],['Y','Menu']]}):tCover([r[0],r[1].replace('…',' in Wonderland'),''],r[4]=='book'?'Book':'Document',r[2],[['A','Read on'],['Y','Menu']])},
+	bottom(){const body=empty()?emptyState('clock','Nothing played yet','Everything you play or read is kept here, where you left it.',['Open Files','','go:files']):tabRow('recent',['All 27','Videos 9','Music 12','Books 6'])+cards(recF(),st.foc.recent,'rec');
+		return page('recent',{title:st.bp?'Recent':'Home',root:1,back:st.bp,body,hint:empty()?[['A','Open Files'],st.bp?hRoot():['B','Quit'],hSec()]:[['A','Resume'],st.bp?hRoot():['B','Quit'],['X','More'],['Y','Menu'],hTab(),hSec()]})},
+	on(k){if(empty()){if(k=='A')go('files');return}if(tabKey(k,'recent',4))return;if(k=='A')return act('rec:'+st.foc.recent);st.foc.recent=gridMove(k,st.foc.recent,recF().length)}},
+
+files:{name:'Files',why:'Files keeps its tabs and its keys from today: L / R switch them. Network is the second tab, a source beside the cards, not a place of its own on the menu. The key at the top left is the main menu (a grid, not an arrow) because that is where B leads from here.',
+	keys:[['A','Open'],['B','Main menu, the cursor on Files'],['L/R','Tab: Cards / Network'],['L2/R2','Previous / next place'],['X','More: Add connection, Find on the network, Show hidden folders'],['START','Main menu']],
+	top(){const r=ROOTS()[st.foc.files];return tInfo({label:tab('files')?'Network':'Files',title:r[1],text:r[3]=='add'?'SMB, FTP, WebDAV or a DLNA server on this Wi-Fi.':r[3]=='net off'?'Last seen yesterday. It may be asleep.':r[3]=='net'?'SMB · 192.168.1.20 · signed in as guest':r[2],rows:r[3]!='card'?null:empty()?[['Videos go in','roms/videos'],['Also plays','music, photos, books, comics']]:[['Videos','9'],['Music','214 songs'],['Books and comics','11']],hint:[['A',r[3]=='add'?'Add':'Open']]})},
+	bottom(){const R=ROOTS();return page('files',{title:'Files',root:1,crumb:tab('files')?(empty()?'No connections yet':'2 connections'):(empty()?'1 card':'2 cards'),body:tabRow('files',[empty()?'Cards 1':'Cards 2',empty()?'Network':'Network 2'])+R.map(([ic,n,t,c],i)=>`<div class="row ${i==st.foc.files?'foc':''} ${c.includes('off')?'off':''}" data-act="froot:${i}">${ico(ic,20)}<span class="nm">${n}</span><span class="nt">${t}</span>${c=='add'?'':ico('chevR',14,'color:var(--dm)')}</div>`).join(''),hint:[['A','Open'],hRoot(),['X','More'],['Y','Menu'],hTab(),hSec()]})},
+	on(k){if(tabKey(k,'files',2))return;st.foc.files=listMove(k,st.foc.files,ROOTS().length);if(k=='A')act('froot:'+st.foc.files)}},
+
+folder:{name:'Files: a folder',why:'The list at full width: 78 more units for the name, so fewer names are cut. Long names keep their ending; CJK, Hangul and right-to-left names sit in the same row. The playing file carries its pill; the mini bar is the same one, wider. No tab row below a section\'s top: a folder has none.',
+	keys:[['A','Play, or open'],['B','Up a folder'],['◀/▶','Page up / down'],['X','More (this file, this folder)'],['Y','Select'],['L2/R2','Previous / next place'],['SELECT','The player'],['START','Main menu, from any depth']],
+	top(){const F=FILES(),r=F[st.foc.folder];if(r.up)return tInfo({label:'Folder',title:'Movies',text:'Up to This card.',rows:[['Items','8'],['Free','21 GB on This card']]});
+		return tInfo({label:r.ic=='video'?'Video':'Subtitles',title:r.n,rows:r.dim?[['Size',r.size],['Belongs to','Meadow morning.mp4']]:[['Length',r.len],['Size',r.size],['Where','Videos / Movies · This card'],...(r.cur?[['Left at','6:12']]:[])],hint:r.dim?null:[['A',r.cur?'Resume from 6:12':'Play'],['X','More']]})},
+	bottom(){const F=FILES(),f=st.foc.folder,max=st.bp?(playing()?44:50):(playing()?36:42);
+		const rows=win(F,f,rowsIn()).map(r=>{const i=F.indexOf(r),on=r.cur&&st.play=='video';return r.up?`<div class="row ${i==f?'foc':''}" data-act="frow:${i}">${ico('chevU',18,'color:var(--dm)')}<span class="nm">..</span></div>`
+			:`<div class="row ${i==f?'foc':''} ${r.dim?'off':''}" data-act="frow:${i}">${ico(r.ic,20)}<span class="nm" dir="auto" style="text-align:left">${midcut(r.n,on?max-9:max)}</span>${on?pill('Playing'):''}<span class="nt">${r.dim?'Opens with its video · '+r.t:r.t}</span></div>`}).join('');
+		return page('files',{title:'Movies',crumb:'Files  ›  This card  ›  Videos  ›  Movies  ·  8 items',body:rows,hint:[['A',F[f].up?'Up':'Play'],['B','Up'],['X','More'],['Y','Select'],hSec(),hStart()]})},
+	on(k){const n=FILES().length;let f=st.foc.folder;if(k=='UP')f--;if(k=='DOWN')f++;if(k=='LEFT')f-=rowsIn();if(k=='RIGHT')f+=rowsIn();st.foc.folder=Math.max(0,Math.min(n-1,f));if(k=='A')act('frow:'+st.foc.folder)}},
+
+music:{name:'Music',why:'A library view: every song on the cards, however the folders are arranged, by song, album or artist. Playlists live here as the fourth tab, Liked first, because a playlist is mostly music and this is where one goes looking for it. (A playlist can still hold videos.)',
+	keys:[['A','Play the song; open the album, artist or playlist'],['B','Main menu, the cursor on Music'],['L/R','Tab: Songs / Albums / Artists / Playlists'],['L2/R2','Previous / next place'],['Y','The item\'s menu (Add to playlist…, Play next)'],['X','More: New playlist…, Shuffle all'],['L3','Like what plays'],['START','Main menu']],
+	list(){return [SONGS(),ALBUMS,ARTISTS,[...PLS(),['plus','New playlist…','Name it, then add files with Y']]][tab('music')]},
+	top(){if(empty())return tInfo({label:'Music',title:'No music yet',text:'Songs on your cards show here by song, album and artist. Playlists and Liked live here too.'});
+		const t=tab('music'),x=this.list()[st.foc.music];
+		if(t==0)return tInfo({label:'Song',title:x[0],text:x[1],rows:[['Length',x[2]],['Where','Music / '+x[1].split(' · ')[0]]],hint:[['A','Play'],['Y','Menu']]});
+		if(t==1)return `${tBrand()}<div class="ab ${x[0]}" style="left:44px;top:84px;width:200px;height:200px;border-radius:10px"></div><div class="ab" style="left:270px;top:96px;right:30px"><div class="tk">Album</div><div style="font-size:28px;margin:10px 0 8px">${x[1]}</div><div class="in" style="font-size:14.5px;color:var(--do)">${x[2]}</div><div style="margin-top:24px">${tHint([['A','Open'],['Y','Menu']])}</div></div>`;
+		if(t==2)return tInfo({label:'Artist',title:x[0],text:x[1],hint:[['A','Open']]});
+		return tInfo({label:'Playlist',title:x[1],text:x[2],rows:x[0]=='plus'?null:[['1','Sunny Peel · The Plantains'],['2','Low tide · Harbour Lights'],['3','Peel away · The Plantains'],['4','Second breakfast · Marmalade Sky']],hint:x[0]=='plus'?[['A','New playlist']]:[['A','Open'],['Y','Menu']]})},
+	bottom(){const t=tab('music'),f=st.foc.music,L=this.list(),cs=['sc-art','sc-sea','sc-dusk','sc-meadow','sc-steel'];let body;
+		if(empty())body=emptyState('music','No music yet','Copy songs to a card, or play them from your network in Files.',['Open Files','','go:files']);
+		else{const rows=t==0?L.map((s,i)=>`<div class="row ${i==f?'foc':''}" data-act="mu:${i}">${ico('music',20)}<span class="nm">${s[0]}</span>${i==0&&st.play=='music'?pill('Playing'):''}<span class="nt">${s[1]} · ${s[2]}</span></div>`)
+			:t==2?L.map((s,i)=>`<div class="row ${i==f?'foc':''}" data-act="mu:${i}"><div style="width:30px;height:30px;border-radius:15px;background:var(--tr);display:grid;place-items:center;font-size:14px;flex:none">${s[0][0]}</div><span class="nm">${s[0]}</span><span class="nt">${s[1]}</span>${ico('chevR',14,'color:var(--dm)')}</div>`)
+			:t==3?L.map(([ic,n,d],i)=>`<div class="row two ${i==f?'foc':''}" data-act="mu:${i}">${ic=='heart-f'?`<div class="mos" style="background:var(--ac);color:var(--oa);display:grid;place-items:center;grid-template-columns:1fr">${ico('heart-f',20)}</div>`:ic=='plus'?`<div class="mos" style="background:var(--tr);display:grid;place-items:center;grid-template-columns:1fr;color:var(--dm)">${ico('plus',20)}</div>`:`<div class="mos">${[0,1,2,3].map(q=>`<i class="${cs[(i+q)%5]}"></i>`).join('')}</div>`}<div style="flex:1;min-width:0"><div class="nm">${n}</div><div class="in dm one" style="font-size:12.5px;margin-top:5px">${d}</div></div>${i==0&&st.play=='music'?pill('Playing'):''}${ic=='plus'?'':ico('chevR',14,'color:var(--dm)')}</div>`):null;
+			body=tabRow('music',['Songs 214','Albums 31','Artists 12','Playlists 5'])+(t==1?cards(L.map(a=>[a[0],a[1],a[2],0,'']),f,'mu'):win(rows,f,t==3?(playing()?4:5):(playing()?5:6)).join(''))}
+		return page('music',{title:'Music',root:1,crumb:empty()?'':'214 songs · 31 albums',body,hint:empty()?[['A','Open Files'],hRoot(),hSec()]:[['A',t==0?'Play':'Open'],hRoot(),['X','More'],['Y','Menu'],hTab(),hSec()]})},
+	on(k){if(empty()){if(k=='A')go('files');return}if(tabKey(k,'music',4))return;const n=this.list().length;st.foc.music=tab('music')==1?gridMove(k,st.foc.music,n):listMove(k,st.foc.music,n);if(k=='A')act('mu:'+st.foc.music)}},
+
+videos:{name:'Videos',why:'A library view: every video on the cards with its picture and how far you got, unfinished ones first. Folders is the second tab for people who file by folder; a folder there opens in Files.',
+	keys:[['A','Play / resume; open the folder (in Files)'],['B','Main menu, the cursor on Videos'],['L/R','Tab: All / Folders'],['L2/R2','Previous / next place'],['Y','Its menu: Play from the start, Show in folder, Add to playlist…'],['START','Main menu']],
+	top(){if(empty())return tInfo({label:'Videos',title:'No videos yet',text:'Videos on your cards show here with their pictures. The roms/videos folder is the usual place.'});
+		if(tab('videos')){const v=VFOLD[st.foc.videos];return tInfo({label:'Folder',title:v[0],text:v[1],hint:[['A','Open in Files']]})}
+		const v=VIDEOS()[st.foc.videos];return tHero({scene:v[0],label:v[3]?'Continue watching':'Video',title:v[1],line:v[2],share:v[3],hint:[['A',v[3]?'Resume':'Play'],['Y','Menu']]})},
+	bottom(){const f=st.foc.videos;const body=empty()?emptyState('video','No videos yet','Copy videos to roms/videos on a card, or play them from your network in Files.',['Open Files','','go:files'])
+		:tabRow('videos',['All 9','Folders 2'])+(tab('videos')?VFOLD.map(([n,t],i)=>`<div class="row ${i==f?'foc':''}" data-act="vd:${i}">${ico('folder',20)}<span class="nm">${n}</span><span class="nt">${t}</span>${ico('chevR',14,'color:var(--dm)')}</div>`).join(''):cards(VIDEOS().map(v=>[v[0],v[1],v[2],v[3],'']),f,'vd'));
+		return page('videos',{title:'Videos',root:1,crumb:empty()?'':'9 videos · 3 unfinished',body,hint:empty()?[['A','Open Files'],hRoot(),hSec()]:[['A',tab('videos')?'Open':'Play'],hRoot(),['X','More'],['Y','Menu'],hTab(),hSec()]})},
+	on(k){if(empty()){if(k=='A')go('files');return}if(tabKey(k,'videos',2))return;st.foc.videos=tab('videos')?listMove(k,st.foc.videos,2):gridMove(k,st.foc.videos,8);if(k=='A')act('vd:'+st.foc.videos)}},
+
+books:{name:'Books',why:'A library view: every book, PDF and comic on the cards by its cover, at your page. Covers get the rail\'s width back: six to a row where Normal fits five.',
+	keys:[['A','Read on'],['B','Main menu, the cursor on Books'],['L/R','Tab: All / Reading / Comics'],['L2/R2','Previous / next place'],['START','Main menu']],
+	top(){if(empty())return tInfo({label:'Books',title:'No books yet',text:'EPUB, PDF, TXT, CBZ and CBR files on your cards show here.'});const b=bookF()[st.foc.books],p=7+BOOKS.indexOf(b)*9;return tCover(b,tab('books')==2?'Comic':'Book',`${b[2]} · ${p}% read`,[['A','Read on']])},
+	bottom(){return page('books',{title:'Books',root:1,crumb:empty()?'':'8 books and comics',body:empty()?emptyState('book','No books yet','Put EPUB, PDF, TXT or comic files on a card and they show here with their covers.',['Open Files','','go:files']):tabRow('books',['All 8','Reading 3','Comics 3'])+coverGrid(bookF(),st.foc.books,'bk'),hint:empty()?[['A','Open Files'],hRoot(),hSec()]:[['A','Read on'],hRoot(),['X','More'],hTab(),hSec()]})},
+	on(k){if(empty()){if(k=='A')go('files');return}if(tabKey(k,'books',3))return;st.foc.books=gridMove(k,st.foc.books,bookF().length,st.bp?6:5)}},
+
+ext:{name:'Extensions',why:'Manga lives here, as it does in today\'s app (Extensions, Home\'s drawer), so the main menu keeps one tile however many extensions come. The row warns before it stops a video, as the rail\'s red mark does.',
+	keys:[['A','Open the extension; Manage extensions'],['B','Main menu, the cursor on Extensions'],['L2/R2','Previous / next place'],['START','Main menu']],
+	top(){const f=st.foc.ext;if(f==1)return tInfo({label:'Extensions',title:'Manage extensions',text:'Turn extensions on and off, and see what each one needs.'});
+		return empty()?tInfo({label:'Extension',title:'Manga reader',text:'Off. Turn it on in Manage extensions to read manga from your cards and from sources.'}):`${tBrand()}<div class="ab" style="left:44px;right:44px;top:74px"><div class="tk">Extension</div><div style="font-size:28px;margin:10px 0 8px">Manga reader</div><div class="in" style="font-size:14.5px;line-height:1.5;color:var(--do)">${st.play=='video'?'<span style="color:var(--dg)">Opening it stops the video.</span> Your place in it is kept.':'Your library, your sources and what you were reading.'}</div><div class="fx" style="gap:12px;margin-top:18px">${cover('bk7','Peel Runner','ch. 41 · 2 new',84,118)}${cover('bk8','Tidewatch','ch. 12',84,118)}${cover('bk2','Night Orchard','ch. 3',84,118)}</div></div><div class="ab" style="left:44px;bottom:26px">${tHint([['A','Open']])}</div>`},
+	bottom(){const f=st.foc.ext,e=empty();return page('ext',{title:'Extensions',root:1,more:false,crumb:e?'None on':'1 on',body:`<div class="row two ${f==0?'foc':''} ${e?'off':''}" data-act="ex:0"><div class="mos" style="background:var(--tr);display:grid;place-items:center;grid-template-columns:1fr">${ico('manga',22)}</div><div style="flex:1;min-width:0"><div class="nm">Manga reader</div><div class="in dm one" style="font-size:12.5px;margin-top:5px">${e?'Off':'3 series · 2 new chapters'}</div></div>${!e&&st.play=='video'?pill('Stops the video','r'):''}${e?pill('Off','n'):pill('On','n')}${ico('chevR',14,'color:var(--dm)')}</div><div class="row two ${f==1?'foc':''}" data-act="ex:1"><div class="mos" style="background:var(--tr);display:grid;place-items:center;grid-template-columns:1fr;color:var(--dm)">${ico('sliders',20)}</div><span class="nm">Manage extensions…</span></div>`,hint:[['A',f?'Manage':'Open'],hRoot(),hSec(),hStart()].slice(0,st.bp?3:4)})},
+	on(k){st.foc.ext=listMove(k,st.foc.ext,2);if(k=='A')act('ex:'+st.foc.ext)}},
+
+manga:{name:'Extensions: Manga',why:'The Manga reader\'s library, opened from Extensions: the same cover grid, full width. B goes back to Extensions.',
+	keys:[['A','Open the series'],['B','Extensions'],['L2/R2','Previous / next place'],['START','Main menu']],
+	top(){const b=BOOKS[7-st.foc.manga];return tCover(b,'Manga','Chapter 41 · page 12 of 19',[['A','Read on']])},
+	bottom(){return page('ext',{title:'Manga',crumb:'Extensions  ›  Manga  ·  3 series',body:coverGrid([7,6,5].map(b=>BOOKS[b]),st.foc.manga,'mg'),hint:[['A','Open'],['B','Extensions'],['X','More'],hSec(),hStart()]})},
+	on(k){st.foc.manga=gridMove(k,st.foc.manga,3,6)}},
+
+about:{name:'About',why:'A small page with something behind every row: the version and whether it is current, the Web dashboard\'s address (its QR and PIN one press away, as they are from Quick settings), and the credits. In Normal it is Settings › About.',
+	keys:[['A','Check now; open the dashboard\'s page; show the licences'],['B','Main menu, the cursor on About'],['L2/R2','Previous / next place'],['F','Quick settings']],
+	top(){return [tInfo({label:'About',title:'Banana Player 0.9.0',text:'Up to date. Checked today at 21:30; it checks once a day on Wi-Fi.',rows:[['Installed','0.9.0'],['Latest','0.9.0'],['Your settings and places','Kept through every update']],hint:[['A','Check now']]}),
+		tInfo({label:'Web dashboard',title:'On · 1 browser signed in',text:'Browse, queue and play from a phone or a computer on the same Wi-Fi.',rows:[['Address','http://192.168.1.50:8080'],['PIN','ACDE'],['Signed in','Chrome on Mac']],hint:[['A','QR code and PIN']]}),
+		tInfo({label:'Credits',title:'Built on open source',text:'Banana Player is free software for BananaOS on the RG DS.',rows:[['Plays with','libmpv'],['Windows and input','SDL2, SDL2_ttf'],['Books and comics','libarchive, pdfium'],['Visualizers','PFFFT'],['Type','Pixelify Sans, Inter'],['Demo pictures','Big Buck Bunny © Blender Foundation, CC BY 3.0']]}),
+		tInfo({label:'Support',title:'Banana Player is free',text:'If you\'d like to support it: ko-fi.com/tonysong. Nothing is asked for anywhere else.'})][st.foc.about]},
+	bottom(){const f=st.foc.about,R=[['refresh','Updates','0.9.0 · up to date'],['globe','Web dashboard','On · 192.168.1.50:8080'],['doc','Licences and credits',''],['heart','Support the project','ko-fi.com/tonysong']];
+		return page('about',{title:'About',root:st.bp,more:false,crumb:st.bp?'':'Settings  ›  About',body:`<div class="fx" style="gap:16px;padding:4px 4px 14px"><div style="width:60px;height:60px;border-radius:16px;background:var(--ac);color:var(--oa);display:grid;place-items:center;flex:none">${ico('play',28)}</div><div><div style="font-size:26px">Banana Player</div><div class="in dm" style="font-size:13px;margin-top:6px">Version 0.9.0 · for BananaOS on the RG DS and RG DS Plus</div></div></div>${R.map(([ic,n,t],i)=>`<div class="row ${i==f?'foc':''}" data-act="ab:${i}">${ico(ic,20)}<span class="nm">${n}</span><span class="nt">${t}</span>${i==1?ico('chevR',14,'color:var(--dm)'):''}</div>`).join('')}`,hint:[['A',['Check now','Open','Show','Show'][f]],st.bp?hRoot():['B','Back'],hSec(),['F','Quick']]})},
+	on(k){st.foc.about=listMove(k,st.foc.about,4);if(k=='A')act('ab:'+st.foc.about)}},
+
+web:{name:'About: Web dashboard',why:'The dashboard\'s page with its QR code and PIN. It has no tile: it is reached from About, from the menu\'s More sheet and from Quick settings (F), where its switch is today.',
+	keys:[['A','New PIN'],['B','Back to About']],
+	top(){return tInfo({label:'Web dashboard',title:'Scan to open it on your phone',text:'The phone must be on the same Wi-Fi. Plain HTTP: use it on your home network only.',rows:[['Browsers signed in','1 · Chrome on Mac'],['Stays on','Across restarts']]})},
+	bottom(){let q='';let s=7;for(let i=0;i<441;i++){s=(s*9301+49297)%233280;const x=i%21,y=Math.floor(i/21),c=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=c?((x%14==0||x%14==6||y%14==0||y%14==6)||((x%14>1&&x%14<5)&&(y%14>1&&y%14<5))):s/233280>.52;q+=`<i style="background:${on?'#000':'#fff'}"></i>`}
+		return page('about',{title:'Web dashboard',more:false,crumb:(st.bp?'About':'Settings  ›  About')+'  ›  Web dashboard',body:`<div class="fx" style="gap:26px;padding:${playing()?'0':'16px'} 8px;align-items:flex-start"><div style="width:196px;height:196px;background:#fff;border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(21,1fr);flex:none">${q}</div><div style="flex:1"><div class="gl">Address</div><div style="font-size:22px;margin:8px 0 18px">192.168.1.50:8080</div><div class="gl">PIN</div><div style="font-size:34px;letter-spacing:.2em;color:var(--ac);margin:6px 0 20px">ACDE</div><div class="btn foc" style="height:56px;width:200px;font-size:16px">${ico('refresh',18)}New PIN${cap('A')}</div></div></div>`,hint:[['A','New PIN'],['B','Back'],hSec(),hStart()]})},
+	on(){}},
+
+settings:{name:'Settings',why:'Settings is a place on the main menu, so it reads as one: its ten groups as wider tiles. START no longer opens it directly in Console UI (START is the main menu); it is the seventh tile. Inside a group, the groups are its tabs: L / R step them (today that is L2 / R2, which now move between places).',
+	keys:[['A','Open the group'],['B','Main menu, the cursor on Settings (Normal: back to where you were)'],['D-pad','Move in two dimensions'],['L2/R2','Previous / next place'],['F','Quick settings']],
+	top(){const g=GROUPS[st.foc.settings];return tInfo({label:'Settings',title:g[1],text:g[0]=='tv'?'Theme, Console UI, when the screens turn off, what the lid does.':'The group\'s rows open on the bottom screen; this screen explains the focused one.',rows:g[2]?[['Now',g[2].replace('LAYOUT',st.bp?'Console UI':'Normal')]]:null,hint:[['A','Open']]})},
+	bottom(){return page('settings',{title:'Settings',root:1,more:false,body:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:2px">${GROUPS.map(([ic,n,s],i)=>`<div class="stile ${i==st.foc.settings?'foc':''}" data-act="sg:${i}">${ico(ic,22)}<div style="min-width:0;flex:1"><div style="font-size:17px">${n}</div>${s?`<div class="in dm one" style="font-size:12px;margin-top:4px">${s.replace('LAYOUT',st.bp?'Console UI':'Normal')}</div>`:''}</div></div>`).join('')}</div>`,hint:[['A','Open'],st.bp?['B','Main menu']:['B','Close'],hSec(),['F','Quick']]})},
+	on(k){st.foc.settings=gridMove(k,st.foc.settings,10,2);if(k=='A')act('sg:'+st.foc.settings)}},
+
+group:{name:'Settings: where it is switched',why:'One switch, beside Theme: both change how the whole player looks, and every theme works in both layouts. It applies at once, the rail sliding away under your finger, and the top screen shows the two layouts side by side so the word needs no explaining. Try it: A on the row, and ◀ ▶ on Theme.',
+	keys:[['A','Console UI: on / off, at once'],['◀/▶','Theme: change in place (all fourteen)'],['L/R','Previous / next group (not drawn here)'],['L2/R2','Previous / next place'],['B','Back to the groups']],
+	top(){const f=st.foc.group;const R=[['Theme','The player\'s colours, on both screens and the dashboard. Now: '+themeName()+'.'],['Console UI','On: a main menu, and every screen uses the full width; START opens the main menu from anywhere. Off: Normal, with the rail of sections on every screen.'],['Screen off (video)','Turn the bottom screen off after a while with a video playing. A touch or a key brings it back.'],['Screen off (music)','Turn both screens off after a while with music playing.'],['When the lid closes','Pause, or keep playing with the screens off.']];
+		return tInfo({label:'Power & screens',title:R[f][0],text:R[f][1],extra:f==1?`<div class="fx" style="gap:22px;margin-top:22px">${wire(false,!st.bp)}${wire(true,st.bp)}</div>`:''})},
+	bottom(){const f=st.foc.group;const stp=v=>`<div class="step">${ico('chevL',15,'color:var(--dm)')}<b>${v}</b>${ico('chevR',15,'color:var(--dm)')}</div>`;
+		const R=[['Theme',stp(themeName())],['Console UI',`<span class="nt" style="margin-right:4px">${st.bp?'Console UI':'Normal'}</span><i class="sw ${st.bp?'on':''}"></i>`],['Screen off (video)',stp('Never')],['Screen off (music)',stp('2 min')],['When the lid closes',stp(st.lid?'Keep playing':'Pause')]];
+		return page('settings',{title:'Power & screens',crumb:'Settings  ›  Power & screens',more:false,body:R.map(([l,v],i)=>`<div class="row ${i==f?'foc':''}" style="height:46px" data-act="gr:${i}"><span class="nm">${l}</span>${v}</div>`).join(''),hint:[f==1?['A',st.bp?'Turn off':'Turn on']:['◀/▶','Change'],['B','Back'],['L/R','Group'],hSec(),st.bp?hStart():null,['F','Quick']]})},
+	on(k){st.foc.group=listMove(k,st.foc.group,5);if(st.foc.group==0&&(k=='LEFT'||k=='RIGHT'))nextTheme(k=='LEFT'?-1:1);if(k=='A')act('gr:'+st.foc.group);if(k=='TABL'||k=='TABR')note('Other groups are not drawn here','L and R step the groups of Settings')}},
+
+player:{name:'The player',why:'Unchanged: it never had the rail, and L / R are still previous and next there. What is new is one key: START goes to the main menu and what plays keeps playing, on the top screen and in the menu\'s top row.',
+	keys:[['A','Pause / play'],['B','Back to where it was opened from (keeps playing)'],['START','Main menu (keeps playing)'],['SELECT','View'],['X','More: Lock, Screen off, Info, Stop']],
+	top(){return st.play=='music'?tSong():tVideo()},
+	bottom(){const n=now(),k=(ic,l,c,w,acc)=>`<div class="btn ${acc?'acc':''}" ${acc?'data-act="pause"':''} style="width:${w}px;height:74px;flex-direction:column;gap:6px">${ico(ic,acc?28:22)}<span class="fx" style="gap:6px;font-size:14px">${l}${cap(c)}</span></div>`,b=(ic,l,c,x='')=>`<div class="btn" ${x} style="flex:1;height:56px;font-size:16px">${ico(ic,19)}${l}${c?cap(c):''}</div>`;
+		return `<div class="main full">${head({title:n.title,crumb:n.kind=='music'?'Liked · 3 / 42':'Videos / Movies · 2 / 7'})}
+		<div class="ab fx in" style="left:16px;right:16px;top:86px;gap:12px;font-size:13px;color:var(--do)"><span>${n.kind=='music'?'1:12':'6:12'}</span><div class="sl"><i style="width:${n.share}%"></i><u style="left:${n.share}%"></u></div><span>${n.kind=='music'?'3:34':'9:56'}</span></div>
+		<div class="ab fx" style="left:16px;right:16px;top:138px;gap:8px">${k('prev','Prev','L',100)}${k('rew','−10 s','◀',100)}${k('pause','Pause','A',176,1)}${k('ff','+10 s','▶',100)}${k('next','Next','R',100)}</div>
+		<div class="ab fx" style="left:16px;right:16px;top:224px;gap:8px">${b('heart','Like','L3')}${b('plus','Playlist','')}${b('list','List','Y')}${b('stop','Stop','','data-act="stop"')}</div>
+		<div class="ab in dm" style="left:16px;right:16px;top:312px;font-size:12.5px;text-align:center;line-height:1.6">The player is as it is today (its chips and lines are left out of this sketch).<br>New here: START opens the main menu, and it keeps playing.</div>
+		${hints([['A','Pause'],['B','Back'],['X','More'],['Y','List'],['SELECT','View'],['START','Main menu']])}</div>`},
+	on(k){if(k=='A')act('pause')}}
+};
+
+
+// ---------- first launch ----------
+const setupFrame=o=>`<div class="mhd">${o.back?`<div class="btn" data-act="key:B" style="width:56px;height:48px;flex:none">${ico('chevL',20)}</div>`:`<div class="bm">${ico('play',15)}</div>`}<span style="font-size:22px;flex:1">${o.head}</span>${o.dots?`<span class="dots">${[1,2].map(n=>`<i class="${n==o.dots?'on':''}"></i>`).join('')}</span><span class="in dm" style="font-size:12.5px;margin-right:4px">${o.dots} of 2</span>`:''}${o.skip?`<div class="btn flat" data-act="key:B" style="height:44px;padding:0 11px;font-size:14px;flex:none">${o.skip}${cap('B')}</div>`:''}</div>
+	<div class="ab" style="left:18px;right:18px;top:62px"><div style="font-size:24px">${o.title}</div><div class="in dm" style="font-size:13px;margin-top:7px">${o.sub}</div></div>${o.cards}
+	<div class="ab in dm" style="left:16px;right:16px;top:374px;font-size:12.5px;text-align:center;line-height:1.5">${o.foot}</div>${hints(o.hint)}`;
+const layCards=f=>[[1,'Console UI','A main menu of large tiles.<br>Every screen uses the full width.'],[0,'Normal','A rail of sections on the left<br>of every screen. Opens on Home.']].map(([big,n,d],i)=>`<div class="ch ${f==i?'on':''}" data-act="lay:${i}" style="left:${16+i*309}px"><div style="zoom:1.2">${wire(big,f==i).replace(/<span class="in".*?<\/span>/,'')}</div><div class="cn"><i class="rd"></i>${n}${big?pill('Recommended',f==i?'':'n'):''}</div><div class="cd">${d}</div></div>`).join('');
+const lidCards=f=>[['moon','Pause','Playback pauses and the handheld sleeps, as usual.'],['music','Keep playing','The sound goes on with the lid shut. Then the power key pauses and plays, and holding a volume key skips.']].map(([ic,n,d],i)=>`<div class="ch ${f==i?'on':''}" data-act="lid:${i}" style="left:${16+i*309}px"><div style="width:72px;height:72px;border-radius:18px;background:var(--tr);display:grid;place-items:center;color:${f==i?'var(--ac)':'var(--do)'};margin-top:6px">${ico(ic,36)}</div><div class="cn"><i class="rd"></i>${n}</div><div class="cd" style="min-height:74px">${d}</div></div>`).join('');
+// the top screen: the bottom screen as it will be in the focused layout, drawn small from the real screen
+function tLayout(big,label){const keep=[st.bp,st.sheet,st.secs,st.ret];st.bp=big;st.sheet=null;st.secs=false;st.ret=null;const h=(big?S.menu:S.recent).bottom();[st.bp,st.sheet,st.secs,st.ret]=keep;
+	return `<div class="ab" style="left:40px;top:24px;right:40px"><div class="tk">${label}</div><div style="font-size:30px;margin-top:8px">${big?'Console UI':'Normal'}</div><div class="in" style="font-size:14px;color:var(--do);margin-top:6px">${big?'The app opens on a main menu. START brings it back from anywhere.':'The app opens on Home. L2 and R2 step the sections in the rail.'}</div></div>
+	<div class="ab" style="left:126px;top:136px;width:388px;height:292px;border-radius:10px;overflow:hidden;border:2px solid var(--eds)"><div class="s bot" style="${varsCss(ti())}width:640px;height:480px;transform:scale(.6);transform-origin:0 0;position:relative;pointer-events:none">${h}</div></div>
+	<div class="ab in dm" style="left:0;right:0;bottom:20px;text-align:center;font-size:12.5px">The bottom screen in this layout</div>`}
+const tLid=keep=>`<div class="ab" style="left:40px;top:24px;right:40px"><div class="tk">Step 2 of 2 · the lid</div><div style="font-size:30px;margin-top:8px">${keep?'Keep playing':'Pause'}</div><div class="in" style="font-size:14px;line-height:1.5;color:var(--do);margin-top:6px;max-width:520px">${keep?'The sound goes on with the lid shut. Then the power key pauses and plays, and holding a volume key skips.':'Playback pauses and the handheld sleeps, as usual.'}</div></div>
+	<div class="ab" style="left:60px;top:214px;width:230px"><div style="height:40px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:12px;color:${keep?'var(--ac)':'var(--dm)'}">${keep?'<span class="eqb" style="height:34px;gap:5px"><i style="width:7px"></i><i style="width:7px"></i><i style="width:7px"></i><i style="width:7px;height:75%"></i><i style="width:7px;height:50%"></i></span>':ico('moon',34)}</div><div style="height:26px;border-radius:12px 12px 4px 4px;background:var(--bt);border:2px solid var(--ed)"></div><div style="height:4px;margin:0 26px;background:var(--ru)"></div><div style="height:30px;border-radius:4px 4px 14px 14px;background:var(--tr);border:2px solid var(--eds)"></div><div class="in dm" style="font-size:12px;text-align:center;margin-top:10px">Lid shut</div></div>
+	<div class="ab" style="left:330px;top:228px;right:40px"><dl class="tmeta">${(keep?[['Power key','Pause / play'],['Hold Volume + / −','Next / previous'],['Screens','Off']]:[['Playback','Pauses'],['Handheld','Sleeps'],['Screens','Off']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+	<div class="ab in dm" style="left:0;right:0;bottom:20px;text-align:center;font-size:12.5px">Change it any time in Settings › Power & screens</div>`;
+function finish(a,b){st.foc.menu=0;st.col=0;go(st.bp?'menu':'recent','fade');note(a,b)}
+const laySub='Both show the same things. Change it any time in Settings › Power & screens.';
+Object.assign(S,{
+setup1:{own:1,group:1,name:'1 · Layout',why:'First launch, step one of two. Console UI is the default and is preselected; the cursor is the choice, and it is applied as it moves: the top screen shows the real bottom screen in that layout, in your theme. Tapping a card chooses it and goes on. There is no skip: the player opens only once both are chosen, so B does nothing here.',
+	keys:[['◀/▶','Console UI / Normal (the top screen follows)'],['A','Choose it and go to step 2'],['B','Nothing (there is no step before this one)'],['Touch','Tap a card: choose and go on']],
+	top(){return tLayout(st.foc.setup1==0,'Step 1 of 2 · layout')},
+	bottom(){const f=st.foc.setup1;return setupFrame({head:'Welcome to Banana Player',dots:1,title:'Choose a layout',sub:laySub,cards:layCards(f),foot:'Next: what closing the lid does.',hint:[['A','Choose'],['◀/▶','Change']]})},
+	on(k){if(k=='LEFT'||k=='UP')st.foc.setup1=0;if(k=='RIGHT'||k=='DOWN')st.foc.setup1=1;st.bp=st.foc.setup1==0;if(k=='A'){st.foc.setup2=st.lid;go('setup2')}}},
+setup2:{own:1,group:1,name:'2 · The lid',why:'Step two is the question the app already asks on a first start (Ui::LidAskBox), in step one\'s clothes: the same words, Pause first and preselected. One change from today: B goes back a step instead of choosing Pause, because here there is a step to go back to; Pause is still what you get by pressing A without moving.',
+	keys:[['◀/▶','Pause / Keep playing'],['A','Choose it and finish: the main menu (Home in Normal)'],['B','Back to step 1 (nothing is lost)'],['Touch','Tap a card: choose and finish. ‹ (top left) is B']],
+	top(){return tLid(st.foc.setup2==1)},
+	bottom(){const f=st.foc.setup2;return setupFrame({head:'Welcome to Banana Player',back:1,dots:2,title:'When you close the lid',sub:'Change it any time in Settings › Power & screens.',cards:lidCards(f),foot:st.bp?'Then: the main menu.':'Then: Home.',hint:[['A','Choose'],['B','Back'],['◀/▶','Change']]})},
+	on(k){if(k=='LEFT'||k=='UP')st.foc.setup2=0;if(k=='RIGHT'||k=='DOWN')st.foc.setup2=1;if(k=='A'){st.lid=st.foc.setup2;finish('You\'re set',(st.bp?'Console UI':'Normal')+' · the lid '+(st.lid?'keeps playing':'pauses'))}if(k=='B')go('setup1','back')}},
+setupu:{own:1,group:1,name:'Updating: layout only',why:'Someone updating from a version without Console UI has already answered the lid question, so they are asked one thing, once: the layout, Console UI preselected. No step dots and no skip: Console UI is preselected, and the player carries on once one is chosen.',
+	keys:[['◀/▶','Console UI / Normal'],['A','Choose it and carry on'],['B','Nothing (a choice is needed)'],['Touch','Tap a card: choose and carry on']],
+	top(){return tLayout(st.foc.setupu==0,'New in this version')},
+	bottom(){const f=st.foc.setupu;return setupFrame({head:'New: Console UI',title:'Choose a layout',sub:laySub,cards:layCards(f),foot:'Asked once. Your settings, places and playlists are as you left them.',hint:[['A','Choose'],['◀/▶','Change']]})},
+	on(k){if(k=='LEFT'||k=='UP')st.foc.setupu=0;if(k=='RIGHT'||k=='DOWN')st.foc.setupu=1;st.bp=st.foc.setupu==0;if(k=='A')finish(st.bp?'Console UI is on':'Normal is on','Change it in Settings › Power & screens');}}
+});
+function restart(which='setup1'){st.bp=true;st.lid=0;st.play='none';st.sheet=null;st.ret=null;st.foc.setup1=st.foc.setup2=st.foc.setupu=0;go(which,'fade')}
+
+// ---------- sheets ----------
+const SHEETS={
+'more-menu':()=>({title:'More',rows:[['sun','Quick settings',cap('F'),'quick'],['globe','Web dashboard','On · 1 browser','web'],['grid','Back to Normal','Leaves Console UI','bpoff'],['power','Quit Banana Player','','quit','dg']]}),
+'more':()=>({title:'More',rows:[...(st.screen=='recent'&&!st.bp?[['grid','Console UI','The main menu','bpon']]:[]),...(st.screen=='files'?[['plus','Add connection…','',''],['network','Find on the network','','']]:[]),...(st.screen=='music'?[['plus','New playlist…','','']]:[]),['refresh','Refresh','',''],['eyeoff','Show hidden folders','Off',''],['check','Select files','','']]}),
+'quick':()=>({title:'Quick settings',rows:[['speaker','Volume','<div class="sl" style="width:230px;flex:none"><i style="width:64%"></i><u style="left:64%"></u></div>',''],['sun','Brightness','<div class="sl" style="width:230px;flex:none"><i style="width:48%"></i><u style="left:48%"></u></div>',''],['globe','Web dashboard','<span class="nt" style="margin-right:6px">QR and PIN</span><i class="sw on"></i>','web'],['eyeoff','Incognito mode','<i class="sw"></i>',''],['power','Quit Banana Player','','quit','dg']]})};
+function sheetHtml(){if(!st.sheet)return '';
+	if(st.sheet=='quit')return sheet(236,`<div class="sh">${ico('power',20,'color:var(--ac)')}<h2>Quit Banana Player?</h2></div><div class="in" style="font-size:14px;color:var(--do);line-height:1.5;padding:0 2px 16px">${playing()?'What\'s playing stops. Your place is kept.':'Your places are kept.'}</div><div class="fx" style="gap:8px"><div class="btn ${st.sf==0?'acc':''}" data-act="key:B" style="flex:1;height:56px;font-size:16px">Cancel</div><div class="btn ${st.sf==1?'foc':''} dg" data-act="quitnow" style="flex:1;height:56px;font-size:16px">Quit</div></div>`,[['A',st.sf?'Quit':'Cancel'],['B','Cancel'],['◀/▶','Choose']]);
+	if(st.sheet=='manga-ask')return sheet(236,`<div class="sh">${ico('manga',20,'color:var(--ac)')}<h2>Open Manga?</h2></div><div class="in" style="font-size:14px;color:var(--do);line-height:1.5;padding:0 2px 16px">The video stops: Manga needs the top screen. Your place in it is kept on the main menu.</div><div class="fx" style="gap:8px"><div class="btn ${st.sf==0?'acc':''}" data-act="key:B" style="flex:1;height:56px;font-size:16px">Keep watching</div><div class="btn ${st.sf==1?'foc':''}" data-act="mangago" style="flex:1;height:56px;font-size:16px">Open Manga</div></div>`,[['A',st.sf?'Open Manga':'Keep watching'],['B','Keep watching'],['◀/▶','Choose']]);
+	const d=SHEETS[st.sheet]();return sheet(64+d.rows.length*46+40,`<div class="sh"><h2 style="flex:1">${d.title}</h2></div>${d.rows.map(([ic,n,t,a,c],i)=>`<div class="row ${i==st.sf?'foc':''} ${c||''}" data-act="sr:${i}">${ico(ic,20)}<span class="nm" ${c?'style="color:var(--dg)"':''}>${n}</span>${t&&t[0]=='<'?t:`<span class="nt">${t}</span>`}</div>`).join('')}`,[['A','Choose'],['X/B','Close']])}
+function sheetKey(k){
+	if(k=='B'||(k=='X'&&st.sheet!='quit'&&st.sheet!='manga-ask')||(k=='F'&&st.sheet=='quick')){st.sheet=null;return}
+	if(st.sheet=='quit'||st.sheet=='manga-ask'){if(k=='LEFT')st.sf=0;if(k=='RIGHT')st.sf=1;if(k=='A'){if(!st.sf)st.sheet=null;else act(st.sheet=='quit'?'quitnow':'mangago')}return}
+	const rows=SHEETS[st.sheet]().rows;if(k=='UP')st.sf=Math.max(0,st.sf-1);if(k=='DOWN')st.sf=Math.min(rows.length-1,st.sf+1);if(k=='A')act('sr:'+st.sf)}
+
+// ---------- moving about ----------
+function go(s,anim='fwd'){if(s=='menu'&&!st.bp)s='recent';if(s=='manga'&&empty())s='ext';st.screen=s;st.anim=anim;st.sheet=null}
+function toMenu(from){const i=TILES().findIndex(t=>t.id==secOf(from));if(i>=0){st.foc.menu=i+1;st.col=i%4}go('menu','back')}
+// L2 / R2 (both layouts): the next place, and the strip of places for a moment
+function stepSection(d){const L=SECS().map(s=>s[0]),i=L.indexOf(secOf(st.screen));if(i<0)return;st.ret=null;go(L[(i+d+L.length)%L.length],'fade');if(st.bp){st.secs=true;clearTimeout(stepSection.t);stepSection.t=setTimeout(()=>{st.secs=false;render()},1500)}}
+function stepTab(s,n,d){const t=Math.max(0,Math.min(n-1,tab(s)+d));if(t!=tab(s)){st.tab[s]=t;st.foc[s]=0}}
+let noteT;function note(a,b){st.note=[a,b];clearTimeout(noteT);noteT=setTimeout(()=>{st.note=null;render()},4500)}
+function nextTheme(d=1){st.theme=THEMES[(ti()+d+THEMES.length)%THEMES.length][0]}
+function set(k,v){if(k=='bp'){v=v===true||v=='1';if(v==st.bp)return;st.bp=v;st.ret=null;if(S[st.screen].own){if(st.screen!='setup2')st.foc[st.screen]=v?0:1;return}if(!v&&st.screen=='menu')go('recent','fade');if(v)note('Console UI is on','START opens the main menu from anywhere');else note('Normal is on','L2 and R2 step the sections')}
+	else st[k]=v;
+	if(k=='lib'){for(const f in st.foc)if(!['group','settings','setup1','setup2','setupu'].includes(f))st.foc[f]=0;st.tab={};st.col=0;if(st.screen=='folder'||st.screen=='manga')go(st.bp?'menu':'recent','fade')}
+	if(k=='play'&&v=='none'&&st.screen=='player')go(st.bp?'menu':'recent','back')}
+function act(a){const [n,v]=a.split(':'),i=+v,s=st.screen;
+	if(n=='key')return key(v);
+	if(n=='go'){st.ret=null;return go(v,'fade')}
+	if(n=='tab'){if(i!=tab(s)){st.tab[s]=i;st.foc[s]=0}return}
+	if(n=='strip'){if(playing()){st.from=s;return go('player')}if(empty()){st.ret=null;return go('files')}st.play='video';st.from='menu';return go('player')}
+	if(n=='pause')return note('Paused','(the mark toggles play and pause)');
+	if(n=='stop'){st.play='none';return go(st.from&&st.from!='player'?st.from:(st.bp?'menu':'recent'),'back')}
+	if(n=='tile'){st.foc.menu=i+1;st.col=i%4;st.ret=null;return go(TILES()[i].id)}
+	if(n=='mangago'){st.play='none';return go('manga')}
+	if(n=='rec'){st.foc.recent=i;const r=recF()[i];if(r[4]=='video'||r[4]=='music'){st.play=r[4];st.from='recent';go('player')}return}
+	if(n=='froot'){st.foc.files=i;const r=ROOTS()[i];if(r[3]=='card'&&!empty())go('folder');return}
+	if(n=='frow'){st.foc.folder=i;const r=FILES()[i];if(r.up)return go('files','back');if(!r.dim){st.play='video';st.from='folder';go('player')}return}
+	if(n=='mu'){st.foc.music=i;if(tab('music')==0){st.play='music';st.from='music';go('player')}return}
+	if(n=='vd'){st.foc.videos=i;if(tab('videos')==0){st.play='video';st.from='videos';go('player')}else go('folder');return}
+	if(n=='bk'){st.foc.books=i;return}if(n=='mg'){st.foc.manga=i;return}
+	if(n=='ex'){st.foc.ext=i;if(i==0&&!empty()){if(st.play=='video'){st.sheet='manga-ask';st.sf=0}else go('manga')}return}
+	if(n=='ab'){st.foc.about=i;if(i==1)go('web');return}
+	if(n=='sg'){st.foc.settings=i;if(i==6)go('group');if(i==9)go('about');return}
+	if(n=='gr'){st.foc.group=i;if(i==1)set('bp',!st.bp);if(i==0)nextTheme();return}
+	if(n=='lay'){st.foc[s]=i;st.bp=i==0;return S[s].on('A')}
+	if(n=='lid'){st.foc.setup2=i;return S.setup2.on('A')}
+	if(n=='sr'){st.sf=i;const r=SHEETS[st.sheet]().rows[i][3];if(r=='quit'){st.sheet='quit';st.sf=0}else if(r=='quick'){st.sheet='quick';st.sf=0}else if(r=='web'){go('web')}else if(r=='bpoff'){st.sheet=null;set('bp',false)}else if(r=='bpon'){st.sheet=null;set('bp',true);st.foc.menu=1;go('menu','fade')}return}
+	if(n=='quitnow'){st.sheet=null;st.play='none';st.ret=null;st.foc.menu=0;go(st.bp?'menu':'recent','fade');return note('(The player quits here)','The mockup starts again at its first screen')}}
+function key(k){st.note=null;
+	if(st.sheet){sheetKey(k);return render()}
+	const s=st.screen;
+	if(S[s].own){S[s].on(k);return render()}
+	if(k=='F'){st.sheet='quick';st.sf=0;return render()}
+	if(k=='SELECT'&&playing()&&s!='player'){st.from=s;go('player');return render()}
+	if(k=='START'&&s!='menu'){if(st.bp){st.ret=s;toMenu(s);st.anim='fade'}else if(secOf(s)!='settings'){st.ret=s;go('settings','fade')}else{const r=st.ret||'recent';st.ret=null;go(r,'back')}return render()}
+	// both layouts: L2 / R2 the place, L / R the tab
+	const sec={L2:-1,R2:1},tb={L:'TABL',R:'TABR'};
+	if(sec[k]&&s!='menu'&&s!='player'){stepSection(sec[k]);return render()}
+	if(tb[k]&&s!='player')k=tb[k];
+	if(k=='X'&&!['menu','settings','group','web','about','ext'].includes(s)){st.sheet='more';st.sf=0;return render()}
+	if(k=='B'&&s!='menu'){
+		if(s=='folder')go('files','back');else if(s=='group')go('settings','back');else if(s=='manga')go('ext','back');else if(s=='web')go('about','back');
+		else if(s=='player')go(st.from&&st.from!='player'?st.from:(st.bp?'menu':'recent'),'back');
+		else if(st.bp){st.ret=null;toMenu(s)}
+		else if(s=='about')go('settings','back');
+		else if(s=='settings'){const r=st.ret||'recent';st.ret=null;go(r,'back')}
+		else if(s=='recent'){st.sheet='quit';st.sf=0}
+		else go('recent','back');
+		return render()}
+	S[s].on(k);render()}
+
+// ---------- drawing ----------
+const $=id=>document.getElementById(id);let lastTop='';
+function render(){const sc=S[st.screen];
+	const T=ti(),dk=THEMES[T][16]<0?T:THEMES[T][16];$('bot').style.cssText=varsCss(T);$('top').style.cssText=varsCss(st.bp?T:dk);
+	const b=sc.bottom()+((st.screen=='menu'||st.screen=='player')?'':'')+sheetHtml();
+	$('bot').innerHTML=`<div class="view ${st.anim}">${b}</div>`;st.anim='';
+	let t=(playing()&&st.screen!='player')?(st.play=='music'?tSong():tVideo()):sc.top();
+	if(st.note)t+=`<div class="tnote ${playing()?'onpic':''}" ${playing()?'style="background:#0b0a0d;border-color:#2a2833"':''}><div style="font-size:19px;color:var(--ac)">${st.note[0]}</div><div class="in" style="font-size:13px;color:var(--do);margin-top:5px">${st.note[1]}</div></div>`;
+	if(t!=lastTop){$('top').innerHTML=`<div class="view fade">${t}</div>`;lastTop=t}
+	$('nname').textContent=sc.name;$('nwhy').textContent=sc.why;
+	$('nkeys').innerHTML=sc.keys.map(([k,d])=>`<span>${k.split('/').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span><span>${d}</span>`).join('');
+	$('where').textContent=(st.bp?'Console UI':'Normal')+' · '+sc.name;
+	document.querySelectorAll('#navscreens button,#navfirst button').forEach(x=>x.classList.toggle('on',x.dataset.s==st.screen));
+	$('thname').textContent=themeName();document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('on',x.dataset.v==st.theme));
+	document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v==(g.dataset.set=='bp'?(st.bp?'1':'0'):st[g.dataset.set]))));
+	history.replaceState(null,'','#'+new URLSearchParams({screen:st.screen,play:st.play,lib:st.lib,names:st.names,theme:st.theme,bp:st.bp?1:0}).toString())}
+{const b=g=>Object.entries(S).filter(([,s])=>!!s.group==g).map(([id,s])=>`<button class="go" data-s="${id}">${s.name}</button>`).join('');$('navscreens').innerHTML=b(false);$('navfirst').innerHTML=b(true)+'<button class="go" data-s="restart" style="color:var(--ink2)">↺ Restart first launch</button>'}
+$('navscreens').onclick=$('navfirst').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(s=='restart'||S[s].own){restart(s=='restart'?'setup1':s);return render()}if(s=='menu'&&!st.bp)set('bp',true);if(s=='player'&&!playing())st.play='video';st.ret=null;go(s,'fade');render()};
+$('themes').innerHTML=THEMES.map(t=>`<button data-v="${t[0]}" title="${t[1]}" aria-label="${t[1]}" style="background:linear-gradient(135deg,#${t[2]} 0 50%,#${t[11]} 50%)"></button>`).join('');$('themes').onclick=e=>{const v=e.target.dataset.v;if(v){st.theme=v;render()}};
+document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const v=e.target.dataset.v;if(v==null)return;set(g.dataset.set,v);render()});
+$('bot').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;st.note=null;const a=el.dataset.act;if(st.sheet&&!el.closest('.sheet')&&!el.classList.contains('veil'))return;act(a);if(!a.startsWith('key:'))render()});
+const PAD=[['L','Q'],['UP','↑'],['R','W'],['X','X'],['LEFT','←'],['DOWN','↓'],['RIGHT','→'],['A','A / Enter'],['L2','1'],['R2','2'],['Y','Y'],['B','B / Esc'],['SELECT','Space'],['START','S'],['F','F'],['Theme','T']];
+$('pad').innerHTML=PAD.map(([k,l])=>`<button data-k="${k}"><b>${({UP:'▲',DOWN:'▼',LEFT:'◀',RIGHT:'▶'})[k]||k}</b><small>${l}</small></button>`).join('');
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k=='Theme'){nextTheme();render()}else key(b.dataset.k);b.blur()};
+const KEYS={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Enter:'A',a:'A',b:'B',Escape:'B',Backspace:'B',x:'X',y:'Y',q:'L',w:'R','1':'L2','2':'R2',s:'START',' ':'SELECT',f:'F'};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.length==1?e.key.toLowerCase():e.key;if(k=='t'){nextTheme();return render()}if(KEYS[k]){e.preventDefault();key(KEYS[k])}});
+const fit=()=>document.querySelectorAll('.panel').forEach(p=>p.style.setProperty('--k',p.clientWidth/640));
+new ResizeObserver(fit).observe(document.querySelector('.device'));addEventListener('resize',fit);
+// a state in the address: #screen=folder&play=video&theme=light&lib=empty&names=long&bp=0&foc=3&sheet=more-menu&shot=1
+{const q=new URLSearchParams(location.hash.slice(1));for(const k of ['play','lib','names','theme'])if(q.get(k))st[k]=q.get(k);if(q.get('tab'))st.tab[q.get('screen')]=+q.get('tab');if(q.get('bp')=='0')st.bp=false;if(q.get('screen')&&S[q.get('screen')])st.screen=q.get('screen');if(!st.bp&&st.screen=='menu')st.screen='recent';
+	if(q.get('foc')!=null)st.foc[st.screen]=+q.get('foc');if(q.get('lid'))st.lid=+q.get('lid');if(st.screen=='setup1'||st.screen=='setupu')st.bp=st.foc[st.screen]==0;if(q.get('sheet')){st.sheet=q.get('sheet');st.sf=0}if(q.get('secs'))st.secs=true;if(q.get('ret'))st.ret=q.get('ret');if(q.get('keys'))addEventListener('load',()=>q.get('keys').split(',').forEach(key));if(q.get('shot'))document.body.classList.add('shot')}
+fit();render();
+</script>
+</body>
+</html>
