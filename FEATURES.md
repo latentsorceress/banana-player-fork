@@ -1173,7 +1173,7 @@ opens the Subtitles group; **B** there goes back to that sheet, on Subtitles.
 | **Reading** | Font, Text size, Line spacing, Margins, Colours | Serif, Large, Normal, Normal, Match theme | The defaults for every TXT and EPUB; each book's own Text options (START) still overrides them for that book. Five text sizes; Medium is the smallest that reads comfortably on the handheld |
 | | Text opens as | Scroll | Scroll down the page, or Book: held sideways with a page on each screen |
 | | PDF opens as | Single page | Single page, or Strip: a PDF's pages one after another |
-| | Dim the controls while reading | 1 minute | A book, comic or document open: this screen dims after that long untouched; a touch lifts it and still turns the page. Never turns it off |
+| | Dim the controls while reading | 1 minute | A book, comic or document open: this screen dims after that long untouched; a touch lifts it and still turns the page. Never turns it off, and never dims while this screen shows a page itself (Book held sideways, Fullscreen) |
 | **Files & history** | Remember last folder | Off | The file list opens where you last were |
 | | Show hidden folders | Off | Shows folders you've hidden (they contain a `.hidden` file), so you can unhide them |
 | | Keep play history | On | Keeps Recent. Turning it off also deletes the history |
@@ -1183,7 +1183,7 @@ opens the Subtitles group; **B** there goes back to that sheet, on Subtitles.
 | | Console UI | Console UI | The layout: **Console UI** (a main menu of eight tiles, every page the whole width, START the menu from anywhere, L2 / R2 the places with a strip that says where) or **Normal** (the rail at the left, START Settings). Applied at once. See [Console UI](#console-ui-the-default-layout-and-normal) |
 | | Brightness (or Top and Bottom brightness) | as BananaOS has them | The screens' backlight, 10% to 100%: the same levels as BananaOS's own Settings and the brightness keys, kept after a restart |
 | | Same for both screens | On | One brightness for both screens; off, each its own |
-| | Screen off (music) | 30 seconds | While a song plays, the bottom screen turns off by itself after that long without a touch or a button: Never, 15 or 30 seconds, 1, 2 or 5 minutes. Not while paused, and never while a photo or a comic is shown. A touch or any button brings it back |
+| | Screen off (music) | 30 seconds | While a song plays, the bottom screen turns off by itself after that long without a touch or a button: Never, 15 or 30 seconds, 1, 2 or 5 minutes. Not while paused, and never while a photo, a comic or a document is shown. A touch or any button brings it back |
 | | Screen off (video) | 30 s | The same while a video plays; Never keeps its seek bar, tracks and subtitles lit and ready to touch |
 | | Top screen off (music) | Never | While a song plays, the top screen goes black after that long without a press or touch; any press or touch, or the next song, brings it back. Drawn black: the backlight is untouched |
 | | Dim before turning off | On | The last 5 seconds before Screen off: this screen dims smoothly to a third of its brightness, as a phone about to turn off (no countdown; the backlight is lowered for the moment only, never the level BananaOS keeps; on a computer a dark veil stands in); a press or touch then only brings it back to full and does nothing else. The level comes back on a wake, at Screen off and at the quit |
