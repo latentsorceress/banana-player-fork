@@ -86,6 +86,9 @@ namespace bp
 			double frac = 0;
 		};
 		Continue continueOf(const Player& p) const;
+		// Home's own card: continueOf, but none in Console UI (where Home is Recent and the card is the main menu's top
+		// row). Home's layout, keys and touches ask this one
+		Continue cardOf(const Player& p) const { return ui.consoleUi() ? Continue{} : continueOf(p); }
 		// the picture a Recent tile or the Continue card draws for a file: a song's album art, a book's cover, a video's
 		// list thumbnail once made (asked here); null: the kind's mark (a photo, a network file, a video not yet read)
 		std::function<void(Rect)> pictureFor(const std::string& path, const Glyph* kind, const std::string& artKey, int rad) const;

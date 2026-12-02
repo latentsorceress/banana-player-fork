@@ -518,6 +518,31 @@ namespace bp
 		if (!t.note.empty()) ui.drawTextMid(t.note, F_I12, noteInk, x, cy + 11, std::max(1, right - x));
 	}
 
+	void Ui::Kit::menuTile(Rect r, const Tile& t)
+	{
+		const int rad = theme::kitRadius(theme::R_TILE);
+		SDL_Color ink = TEXT, noteInk = DIM, iconInk = ACCENT;
+		int foot = r.y + r.h;
+		if (t.focused)
+		{
+			// what A acts on is filled: ACCENT over its lip, 30% darker (the rail's active cell, large)
+			ui.fillRound(r, sdl(theme::lipOf(theme::ACCENT)), rad);
+			ui.fillRound({r.x, r.y, r.w, r.h - theme::LIP}, t.pressed ? sdl(theme::lipOf(theme::ACCENT)) : ACCENT, rad);
+			ink = iconInk = ON_ACCENT;
+			noteInk = sdl(theme::mix(theme::ACCENT, theme::ON_ACCENT, 74));
+			foot -= theme::LIP;
+		}
+		else flat(r, t.pressed ? PRESSED : cardFill(SURFACE), theme::R_TILE, edgeOf(SURFACE));
+		if (t.glyph)
+		{
+			const int cell = 3;
+			ui.drawGlyphMid(*t.glyph, r.x + 14 + ui.glyphW(*t.glyph, cell) / 2, r.y + 14 + t.glyph->h * cell / 2, iconInk, cell);
+		}
+		int room = r.w - 28;
+		ui.drawTextMid(t.note, F_I12, noteInk, r.x + 14, foot - 14 - 7, room);
+		ui.drawTextMid(t.name, F_P20, ink, r.x + 14, foot - 14 - 14 - 6 - 11, room);
+	}
+
 	void Ui::Kit::choiceTile(Rect r, const Choice& c)
 	{
 		bool clean = theme::drawingClean();

@@ -17,6 +17,7 @@
 #include "ui_videos.h"
 #include "ui_mediaart.h"
 #include "ui_manga.h"
+#include "ui_menu.h"
 #include "ui_glyphs.h"
 #include "durations.h"
 #include "resume.h"
@@ -107,6 +108,11 @@ namespace bp
 		auto keys = [&](std::vector<std::pair<std::string, std::string>> k) { out.keys = std::move(k); };
 		auto plural = [](size_t n, const char* one, const char* many) { return std::to_string(n) + " " + (n == 1 ? one : many); };
 
+		if (page == Page::Menu && mainMenu)
+		{
+			mainMenu->topPane(out, p);
+			return true;
+		}
 		if (page == Page::Settings && settingsPage)
 		{
 			std::vector<int> rows = settingsPage->settingRows();

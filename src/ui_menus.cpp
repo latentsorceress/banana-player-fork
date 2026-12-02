@@ -1534,6 +1534,7 @@ namespace bp
 		page = Page::About;
 		scroll = 0;
 		aboutQr = false;
+		aboutAsPlace = false;	// (Settings' About group; its tile sets it after)
 	}
 
 	void Ui::setInfoLines(const std::vector<Player::InfoRow>& rows)

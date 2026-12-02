@@ -222,6 +222,9 @@ GLYPH(G_CHAPTERS, "###.#######", "###.#######", "...........", "###.#####..", "#
 	// Extensions: three blocks and a fourth to come; the manga reader's open book
 	GLYPH(G_BLOCKS, "#####.#####", "#####.#####", "#####.#####", "#####.#####", "#####.#####", "...........", "#####...#..",
 		"#####...#..", "#####.#####", "#####...#..", "#####...#..")
+	// Console UI's main menu (the header's back key at a place's top): four squares
+	GLYPH(G_GRID, "####.####", "####.####", "####.####", "####.####", ".........", "####.####", "####.####", "####.####",
+		"####.####")
 	GLYPH(G_BOOK, "###.....###", "#####.#####", "#####.#####", "#####.#####", "#####.#####", "#####.#####", "#####.#####",
 		"#####.#####", "..###.###..")
 	// the redesign's: More (the header's key), back 5 s and forward 10 s (the transport row), Speed (a dial)

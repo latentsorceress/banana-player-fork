@@ -14002,6 +14002,43 @@ static void testKitNewSectionRail()
 	CHECK_EQ(railStep(0, 1, 0), 0);
 }
 
+// Console UI (docs/redesign/console-ui): the page rect without the rail, the main menu's boxes and its D-pad
+static void testConsoleLayout()
+{
+	using namespace lay;
+	setConsoleLayout(true);
+	CHECK_EQ(shell().main.x, 0);
+	CHECK_EQ(shell().body.w, PANEL_W);
+	setConsoleLayout(false);
+	CHECK_EQ(shell().main.x, RAIL_W);
+	MainMenu m = mainMenu();
+	// eight tiles, inside the panel, under the top row and over the hints, none overlapping
+	for (int i = 0; i < MENU_TILES; i++)
+	{
+		CHECK_EQ(m.tile[i].y >= m.top.y + m.top.h, true);
+		CHECK_EQ(m.tile[i].y + m.tile[i].h <= m.hints.y, true);
+		CHECK_EQ(m.tile[i].x + m.tile[i].w <= PANEL_W - MENU_PAD, true);
+		CHECK_EQ(mainMenuAt(m, m.tile[i].x + 5, m.tile[i].y + 5), i);
+		if (i % MENU_COLS) CHECK_EQ(m.tile[i].x >= m.tile[i - 1].x + m.tile[i - 1].w + MENU_GAP, true);
+	}
+	CHECK_EQ(mainMenuAt(m, m.top.x + 5, m.top.y + 5), MENU_AT_TOP);
+	// the D-pad: Down from the top row to the column it left, Up from the first row to the top row, no wrap
+	int col = 0;
+	CHECK_EQ(mainMenuStep(MENU_AT_TOP, 0, 1, col), 0);
+	CHECK_EQ(mainMenuStep(2, 0, -1, col), MENU_AT_TOP);
+	CHECK_EQ(mainMenuStep(MENU_AT_TOP, 0, 1, col), 2);
+	CHECK_EQ(mainMenuStep(3, 1, 0, col), 3);
+	CHECK_EQ(mainMenuStep(4, -1, 0, col), 4);
+	CHECK_EQ(mainMenuStep(1, 0, 1, col), 5);
+	CHECK_EQ(mainMenuStep(5, 0, 1, col), 5);
+	// the strip: centred, the open cell wider by its name
+	SectionStrip st = sectionStrip(8, 2, 60, 30);
+	CHECK_EQ((int)st.cell.size(), 8);
+	CHECK_EQ(st.cell[2].w, STRIP_CELL_W + 60);
+	CHECK_EQ(std::abs(st.l2.x - (PANEL_W - (st.r2.x + st.r2.w))) <= 1, true);
+	CHECK_EQ(sectionStripAt(st, st.cell[5].x + 2, st.cell[5].y + 2), 5);
+}
+
 static void testKitNewPreviewPane()
 {
 	using namespace lay;
@@ -17955,6 +17992,7 @@ int main()
 	testKitLayoutPages();
 	testKitLayoutLibrary();
 	testKitNewSectionRail();
+	testConsoleLayout();
 	testKitNewPreviewPane();
 	testKitNewBookBar();
 	testKitNewAway();

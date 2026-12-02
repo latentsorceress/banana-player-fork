@@ -310,7 +310,7 @@ namespace bp
 			{
 				homeView->homeFresh = false;
 				// the focus starts on Continue, else the newest card (nothing played yet: the empty state)
-				homeView->homeZone = homeView->continueOf(p).shown ? Home::HOME_CONTINUE
+				homeView->homeZone = homeView->cardOf(p).shown ? Home::HOME_CONTINUE
 					: homeView->recent.empty() ? Home::HOME_EMPTY : Home::HOME_CARDS;
 				homeView->homeStrip = homeView->homeGrid = homeView->homeCol = 0;
 			}
@@ -322,7 +322,7 @@ namespace bp
 				homeView->homeStrip = was.empty() ? homeView->stripCount() - 1 : found >= 0 ? found : std::min(wasAt, std::max(0, homeView->stripCards() - 1));
 				if (homeView->recent.empty() && homeView->homeZone == Home::HOME_STRIP)
 				{
-					homeView->homeZone = homeView->continueOf(p).shown ? Home::HOME_CONTINUE : Home::HOME_EMPTY;
+					homeView->homeZone = homeView->cardOf(p).shown ? Home::HOME_CONTINUE : Home::HOME_EMPTY;
 					homeView->homeGrid = homeView->homeCol = 0;
 				}
 			}

@@ -676,7 +676,7 @@ namespace bp
 			homeStrip = 0;
 			return;
 		}
-		Continue c = continueOf(p);
+		Continue c = cardOf(p);
 		if (zone == HOME_CARDS)
 		{
 			// back from All recent: on the card it was opened from (or the chevron)
@@ -696,7 +696,7 @@ namespace bp
 
 	void Ui::Home::homeOpen(Player& p)
 	{
-		if (homeZone == HOME_CONTINUE) { openContinue(continueOf(p), p); return; }
+		if (homeZone == HOME_CONTINUE) { openContinue(cardOf(p), p); return; }
 		if (homeZone == HOME_SHORTCUTS) { openShortcut(homeShortcut, p); return; }
 		if (homeZone == HOME_EMPTY) { ui.browse->openSection(TAB_LOCAL, p); return; }
 		openCard(homeStrip, p);
@@ -710,7 +710,7 @@ namespace bp
 			// the focused card's More sheet; with no card, Home's own
 			if ((homeZone == HOME_CARDS || homeZone == HOME_CONTINUE) && !recent.empty())
 			{
-				Continue c = continueOf(p);
+				Continue c = cardOf(p);
 				if (homeZone == HOME_CONTINUE && c.shown && findRecent(c.path)) openRecentMenu(c.path);
 				else if (homeStrip < (int)recent.size()) openRecentMenu(recent[homeStrip].path);
 				else openHomeOptions();
@@ -721,7 +721,7 @@ namespace bp
 		if (b == Button::Y)
 		{
 			if (homeZone == HOME_EMPTY) { ui.openWeb(); return false; }
-			Continue c = continueOf(p);
+			Continue c = cardOf(p);
 			if (homeZone == HOME_CONTINUE && c.shown && findRecent(c.path)) openRecentMenu(c.path);
 			else if ((homeZone == HOME_CARDS) && homeStrip < (int)recent.size()) openRecentMenu(recent[homeStrip].path);
 			else openHomeOptions();
@@ -738,7 +738,7 @@ namespace bp
 			if (b == Button::A) ui.browse->openSection(TAB_LOCAL, p);
 			return false;
 		}
-		Continue c = continueOf(p);
+		Continue c = cardOf(p);
 		int vis = visibleCount();
 		if (homeZone == HOME_CONTINUE)
 		{
@@ -796,7 +796,7 @@ namespace bp
 	bool Ui::Home::homePointer(const Pointer& pt, int x, int y, Player& p)
 	{
 		lay::Shell sh = lay::shell();
-		Continue c = continueOf(p);
+		Continue c = cardOf(p);
 		int vis = visibleCount();
 		bool has = !recent.empty();
 		std::vector<Kit::FilterItem> items;
@@ -998,7 +998,8 @@ namespace bp
 
 	std::string Ui::Home::title() const
 	{
-		return ui.browse->browseDir == RECENT ? "All recent" : "Home";
+		// (Console UI: Home is the place Recent; its Continue card is the main menu's top row)
+		return ui.browse->browseDir == RECENT ? "All recent" : ui.consoleUi() ? "Recent" : "Home";
 	}
 
 	std::string Ui::Home::crumb(const Player&) const
@@ -1018,12 +1019,12 @@ namespace bp
 				: std::vector<Hint>{{"A", "Resume"}, {"X", "More"}, {"B", "Home"}, {"L2/R2", "Sections"}};
 			return h;
 		}
-		if (recent.empty() && !continueOf(p).shown)
+		if (recent.empty() && !cardOf(p).shown)
 		{
 			h = {{"A", "Browse Files"}, {"Y", "Web dashboard"}, {"L2/R2", "Sections"}};
 			return h;
 		}
-		Continue c = continueOf(p);
+		Continue c = cardOf(p);
 		// A's word follows what has the focus: the card goes back to what plays, a card that is what plays too (A
 		// there is openFile's way back), any other plays a file
 		bool onPlaying = homeZone == HOME_CARDS && homeStrip >= 0 && homeStrip < (int)recent.size() && p.playing() &&
@@ -1063,7 +1064,7 @@ namespace bp
 
 	std::string Ui::Home::sig(const Player& p) const
 	{
-		Continue c = continueOf(p);
+		Continue c = cardOf(p);
 		char b[320];
 		snprintf(b, sizeof b, "|hm%d %d %d %d %d %d %d %d %d %d %d %zu %d", homeZone, homeStrip, homeShortcut, homePress, recentTab,
 			(int)pressedContinue, (int)pressedResume, pressedCard, pressedShortcut, pressedChip, pressedEmptyKey, recent.size(),
@@ -1106,7 +1107,7 @@ namespace bp
 	{
 		Kit& k = *ui.kit;
 		lay::Shell sh = lay::shell();
-		Continue c = continueOf(p);
+		Continue c = cardOf(p);
 		bool has = !recent.empty();
 		std::vector<Kit::FilterItem> items;
 		for (int i = 0; i < 4; i++) items.push_back({FILTER_NAMES[i], recentCounts[i]});

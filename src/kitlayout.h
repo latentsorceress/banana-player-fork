@@ -509,10 +509,45 @@ namespace bp
 		constexpr int SHELL_HEAD = 54;
 		struct Shell
 		{
-			Box rail{}, main{};	// the rail's strip; everything right of it
+			Box rail{}, main{};	// the rail's strip; everything right of it (Console UI: no rail, `main` from 0)
 			Box header{}, body{}, hints{};
 		};
 		Shell shell();
+
+		// ---- Console UI (docs/redesign/console-ui): the layout with no rail ----
+		// The one switch every page's rect follows: on, lay::shell() starts at 0 instead of RAIL_W (main sets it from
+		// Settings::consoleUi each pass, as it sets the theme). A global, as theme::current is: the layout maths are
+		// asked from everywhere, and the panel has one layout at a time.
+		void setConsoleLayout(bool on);
+		bool consoleLayout();
+
+		// The main menu (Console UI's root): the header (no back key; More at the right), one wide top row (Now playing,
+		// Continue, or "Nothing played yet"), a 4 x 2 grid of tiles, the hint bar. The top row is the Continue card's
+		// size (HOME_CONTINUE_H), so lay::continueCard lays it out.
+		constexpr int MENU_TILES = 8, MENU_COLS = 4, MENU_PAD = SP16, MENU_GAP = 10;
+		struct MainMenu
+		{
+			Box header, more, top, hints;
+			Box tile[MENU_TILES];
+		};
+		MainMenu mainMenu();
+		// the piece under (x, y): MENU_AT_TOP the top row, 0..7 a tile, MENU_AT_MORE the header's More, -1 nothing
+		constexpr int MENU_AT_TOP = -2, MENU_AT_MORE = -3;
+		int mainMenuAt(const MainMenu& m, int x, int y);
+		// the D-pad on the menu: from `at` (MENU_AT_TOP or a tile) the next focus; `col` is the column Down from the top
+		// row returns to (kept by the caller, updated here)
+		int mainMenuStep(int at, int dx, int dy, int& col);
+
+		// The section strip (Console UI, over the header for 1.5 s after L2 / R2): the L2 cap, a cell per place, the R2
+		// cap, centred. A cell is 44 wide; the open one also carries its name (`onW` more).
+		constexpr int STRIP_CELL_W = 44, STRIP_CELL_H = 40, STRIP_GAP = 5, STRIP_MS = 1500;
+		struct SectionStrip
+		{
+			Box area, l2, r2;
+			std::vector<Box> cell;
+		};
+		SectionStrip sectionStrip(int n, int on, int onW, int capW);
+		int sectionStripAt(const SectionStrip& s, int x, int y);	// the cell under (x, y), -1 none
 
 		// ---- A playlist's page (docs/redesign: playlists, playlist, playlist-select, playlist-move, liked) ----
 		// Inside `body`: an optional row of keys (Play, Shuffle and Add; Liked has no Add), then the rows, and at the

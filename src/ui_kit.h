@@ -386,6 +386,9 @@ namespace bp
 			bool classic = false;	// Home's shortcuts: the Classic flat piece (SURFACE and its edge, radius 10)
 		};
 		void tile(Rect r, const Tile& t);
+		// Console UI's main menu tile (docs/redesign/console-ui, Menu tile): the icon at the top left, the name and the
+		// live summary at the foot. Focused: the theme's ACCENT fill, ON_ACCENT ink and a lip (the menu's own focus)
+		void menuTile(Rect r, const Tile& t);
 		// a choice tile, one of a set (View › Display: the modes, icon beside the name; the styles, icon over it): the one
 		// in use filled ACCENT with ON_ACCENT ink, the cursor the ACCENT edge (and, on the one in use, an ACCENT ring 2
 		// clear of it: its edge would not show on its own fill)

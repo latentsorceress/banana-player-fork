@@ -18,6 +18,8 @@ namespace bp
 		std::string title, crumb;
 		bool back = true, more = true;
 		bool cancel = false;	// the back key is a cross (adding files to a playlist: it leaves at once)
+		bool menu = false;	// Console UI, a place's top: the back key is a grid (it leads to the main menu)
+		bool brand = false;	// the main menu's header: the brand mark before the title, no back key
 		std::vector<Hint> hints;
 		std::function<int(int right, int cy)> right;
 		int rightW = 0;	// the room `right` needs, so the title ends before it
@@ -33,7 +35,7 @@ namespace bp
 		// the spec's sections, in the rail's order (docs/redesign/components.md, Section rail): Home, Files, Videos,
 		// Music, Books, Extensions, Network, then Settings pinned at the foot. Playlists is not one: it is Music's
 		// third view (L2 / R2 or its chip)
-		enum class Section { Home, Files, Videos, Music, Books, Extensions, Settings };
+		enum class Section { Home, Files, Videos, Music, Books, Extensions, Settings, About };	// (About: Console UI's tile)
 		struct Cell
 		{
 			Section section;
@@ -52,6 +54,20 @@ namespace bp
 
 		// the entry point: the frame for `section`, then nothing of the body (the page draws that itself)
 		void draw(Section section, const ShellHead& head, const Player& p);
+		// the header alone (the main menu's: no rail, no body of the shell's)
+		void drawHead(const ShellHead& head, const Player& p) { drawHeader(head, p); }
+		lay::Box statusHit() const { return statusBox; }	// the header's status cluster as last drawn (F: Quick settings)
+
+		// ---- Console UI (docs/redesign/console-ui) ----
+		// L2 / R2: the place before / after in the main menu's order, wrapping, from any of its pages; the section strip
+		// shows for 1.5 s (lay::STRIP_MS)
+		void stepSection(int dir, Player& p);
+		bool stripShown() const;
+		void drawStrip(const Player& p);	// over the header, while it shows (Ui::renderPage, after the page)
+		bool stripPointer(const Pointer& pt, int x, int y, Player& p);	// a tap on a cell opens that place
+		std::string stripSig() const;
+		// B at a place's top (and the header's grid key): the main menu, its cursor on this place's tile
+		void toMenu(Player& p);
 
 		// a section's page, from any page or a page's own B (the Extensions page's B is Home): L/R's own step and a
 		// tap on the rail both come here
@@ -75,6 +91,8 @@ namespace bp
 	private:
 		enum { F_BACK, F_MORE, F_STATUS, F_NP, F_SEARCH, F_RAIL = 100 };
 		int pressedFrame = -1;	// F_* or F_RAIL + the rail cell under a finger
+		Uint32 stripUntil = 0;	// the section strip shows until then (0: not shown)
+		int stripPressed = -1;	// its cell under a finger
 
 		int railScroll = 0;	// the sections' offset, moved by a finger drag when they don't fit
 		bool railDrag = false, railMoved = false;

@@ -629,7 +629,7 @@ namespace bp
 			if (i == Home::HOME_PRESS_CONTINUE)
 			{
 				// the Continue / Now playing card's own More (its file's sheet, Home's when it's not in Recent)
-				Home::Continue c = browse->homeView->continueOf(p);
+				Home::Continue c = browse->homeView->cardOf(p);
 				if (c.shown && !c.path.empty() && browse->homeView->findRecent(c.path)) browse->homeView->openRecentMenu(c.path);
 				else browse->homeView->openHomeOptions();
 			}
@@ -781,6 +781,7 @@ namespace bp
 		if (mangaShell) manga->drawShellBody(p);
 		lap(parts.body);
 		if (shellPage) shell->draw(shell->section(p), shell->head(p), p);
+		shell->drawStrip(p);	// (Console UI, for 1.5 s after L2 / R2: over the header, a place's page or About)
 		lap(parts.shell);
 		if (mangaShell) manga->runLater();
 		manga->sheetsLater = false;

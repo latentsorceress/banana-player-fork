@@ -30,6 +30,8 @@
 #include "ui_sound.h"
 #include "ui_web.h"
 #include "ui_player.h"
+#include "ui_menu.h"
+#include "ui_shell.h"
 #include "ui_sleep.h"
 #include "ui_shell.h"
 #include "ui_search.h"
@@ -123,6 +125,8 @@ namespace bp
 		areas.push_back(search.get());
 		playerPage = std::make_unique<PlayerPage>(*this);
 		areas.push_back(playerPage.get());
+		mainMenu = std::make_unique<MainMenu>(*this);
+		areas.push_back(mainMenu.get());
 		sleep = std::make_unique<Sleep>(*this);	// (not an area: the sleep timer, over every page)
 	}
 
@@ -300,6 +304,14 @@ namespace bp
 		}
 		// START: Settings, everywhere (docs/redesign: no START menu; its places are the rail, F, L3, About in Settings).
 		// Before the hotkeys guard: it is not a playback key, and a video with the buttons off still has Settings
+		// Console UI: START is the main menu wherever it opened Settings (what plays goes on); on the menu, back to where
+		// it was pressed. Its cursor starts on the place START was pressed in (the top row from the player)
+		if (b == Button::Start && consoleUi() && (page == Page::Menu || startOpensSettings(p)))
+		{
+			if (page == Page::Menu) mainMenu->goBack(p);
+			else mainMenu->open(p, shell->page(page) || page == Page::About ? MainMenu::tileOf(shell->section(p)) : lay::MENU_AT_TOP, true);
+			return false;
+		}
 		if (b == Button::Start && startOpensSettings(p))
 		{
 			if (page == Page::Settings || page == Page::About) closeSettings(p);
@@ -342,6 +354,12 @@ namespace bp
 		// L2/R2: the chapter before or after, over what plays and its two pages (the Chapters page's mark follows).
 		// Not in START's Settings, not over a photo (its keys are its own), and nothing with Button hotkeys off: they
 		// have no touch button to stand for (the manga reader has its own: the chapter before or after)
+		// Console UI's About (a place there): L2 / R2 step the places, as on every place's page
+		if ((b == Button::L2 || b == Button::R2) && consoleUi() && page == Page::About)
+		{
+			shell->stepSection(b == Button::R2 ? 1 : -1, p);
+			return false;
+		}
 		if (b == Button::L2 || b == Button::R2)
 		{
 			if (page != Page::Manga && page != Page::MangaSeries && page != Page::MangaRead && page != Page::MangaSources &&
@@ -367,7 +385,8 @@ namespace bp
 			case Button::Right: scroll = std::min(maxScroll, scroll + (page == Page::About ? ABOUT_SHOWN : INFO_SHOWN)); break;
 			case Button::B: case Button::A:
 				// About is a settings group: back to the groups' tiles
-				if (page == Page::About) { page = Page::Settings; setGroup = -1; cursor = GROUP_ABOUT; scroll = 0; aboutQr = false; }
+				if (page == Page::About && aboutAsPlace) shell->toMenu(p);	// (Console UI: About's tile)
+				else if (page == Page::About) { page = Page::Settings; setGroup = -1; cursor = GROUP_ABOUT; scroll = 0; aboutQr = false; }
 				else page = home(p);
 				break;
 			case Button::Y:
@@ -763,6 +782,8 @@ namespace bp
 			return false;
 		}
 		if (browse->clipPointer(pt, x, y, p)) return false;
+		// Console UI's section strip, over the header while it shows (a tap opens a place)
+		if (shell->stripPointer(pt, x, y, p)) return false;
 		// the shell's rail, header and mini bar first (the page's body is under them)
 		if (shell->page(page) && shell->pointer(pt, x, y, p)) return false;
 		// Manga's pages: the kit's tabs take their touches first, and a sheet over the frame takes the finger at full size
@@ -1007,7 +1028,8 @@ namespace bp
 			s ? (long long)s->id : 0LL, p.tracks.size(), (int)slideHeld(SL_SEEK), slideHeld(SL_SEEK) ? (int)(slide.value * 1000) : 0, p.speed,
 			p.index(), p.count(), pressedBtn, listTouch * 1000 + browse->browseVersion + (clearArmed != 0) * 100000 + (int)p.history().items().size() * 1000000);
 		std::string photo = "|th" + std::to_string(theme::currentTheme());	// (the browser's section and its listing: Browse::signature)
-		photo += sleep->signature();	// the sleep timer's shown state: the key, the badge, More's tile (by the second in its last minute)
+		photo += sleep->signature();
+		photo += std::string("|cu") + (consoleUi() ? "1" : "0") + shell->stripSig();	// Console UI, and its strip while it shows	// the sleep timer's shown state: the key, the badge, More's tile (by the second in its last minute)
 		// a slider under a finger: which, and where the finger has it (what draws differently while held reads these)
 		if (slide.on) photo += "|sl" + std::to_string(slide.id) + "." + std::to_string(slide.sub) + ":" + std::to_string(slide.value);
 		if (playHoldAt) photo += "|phold" + std::to_string((SDL_GetTicks() - playHoldAt) / 50);

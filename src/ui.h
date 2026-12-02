@@ -98,6 +98,8 @@ namespace bp
 
 		// the browser: the page shown with no video, opened at the last folder (Remember last folder) or Home
 		// folder: where to open (a folder given on the command line), else the remembered one or Home
+		void layoutChanged(Player& p);	// Settings' switch moved (or the first launch's answer): the page that fits it
+		void startMenu(Player& p);	// the app's start with no file or folder named: Console UI's main menu (Normal: nothing)
 		void startBrowser(Player& p, const std::string& folder = "");
 		// back to the browser from a video: the folder of the video last played, that video selected (whatever
 		// Remember last folder says: that's for the next launch). from: what it played from (read before stop());
@@ -121,6 +123,7 @@ namespace bp
 		// About's support QR, large on the top panel: Y on About, or a tap on the small code there, puts it up (the
 		// top panel's own picture, as a reader's pages are); B, Y or a tap takes it down, and leaving About closes it
 		bool aboutQrUp() const { return aboutQr && page == Page::About; }
+		bool aboutAsPlace = false;	// Console UI: About opened as a place (its tile, L2 / R2): B is the main menu
 		static lay::Box aboutQrRect() { return {24, 352, 84, 84}; }	// the small code at About's foot (drawAboutSupport)
 		// kit-new (ui_kit_new.cpp): the Preview pane the top panel shows while nothing plays (previewpane.h), false
 		// for none: the Theme row's (Settings › Power & screens), the test gallery's. topscreen.cpp asks every pass
@@ -407,7 +410,7 @@ namespace bp
 		friend class SessionHost;
 		friend struct WebPlaylistGlue;
 		enum class Page { Main, Settings, Browse, Search, Info, About, Web, Manga, ExtSection, Extensions, MangaSeries,
-			MangaRead, MangaSettings, MangaSources, DocText, DocPages, Music, Videos, Books };
+			MangaRead, MangaSettings, MangaSources, DocText, DocPages, Music, Videos, Books, Menu };
 		using Rect = lay::Box;	// (kitlayout.h: the kit's layout maths give and take the same box)
 		// An overlay: a dialog or a sheet over the page (ui_overlay.cpp; docs/notes/overlay-stack.md). While it is on
 		// the stack it gets the keys and the touches (the topmost one only: it is modal), is drawn over the page (all
@@ -537,6 +540,11 @@ namespace bp
 		struct Shell;
 		struct ShellHead;
 		std::unique_ptr<Shell> shell;
+		// Console UI (docs/redesign/console-ui): the layout with no rail, whose root is the main menu (Page::Menu,
+		// ui_menu.h). Normal is the rail's. lay::consoleLayout() is the switch (main sets it from the settings)
+		struct MainMenu;
+		std::unique_ptr<MainMenu> mainMenu;
+		static bool consoleUi() { return lay::consoleLayout(); }
 		// the More sheet (ui_more.cpp): a bottom sheet of tiles and rows, fed a list each time it is drawn (MoreSpec,
 		// ui_kit.h), as an overlay. X on the player opens the player's (PlayerPage::moreSpec)
 		struct MoreItem;
@@ -1193,8 +1201,6 @@ namespace bp
 		// the select mode's bar (and Move's), the busy dialog's Cancel, the Add to... picker's rows (PICK_ROW + i)
 		static constexpr int SEL_ALL = 530, SEL_MOVE = 531, SEL_ACT = 532, SEL_CANCEL = 533, MOVE_CANCEL = 534, MOVE_DONE = 535,
 			BUSY_CANCEL = 536, PICK_ROW = 900;
-		// the kept Menu of places (unreached): the Now playing line, the places' tiles (MENU_TILE + i), Quick settings and Quit
-		static constexpr int MENU_NOW = 560, MENU_TILE = 561, MENU_QUICK = 570, MENU_QUIT = 571;
 		// the dialogs' rows from DLG_ROW
 		static constexpr int DLG_ROW = 700;
 		void drawBackIcon();

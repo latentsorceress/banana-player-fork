@@ -509,6 +509,9 @@ int main(int argc, char** argv)
 			fprintf(stderr, "theme: %s -> %s (start)\n", theme::themeId(0), theme::themeId(theme::currentTheme()));
 			ui.themeChanged();
 		}
+		// the layout settings.conf names (Console UI or Normal), before anything is laid out (a change: the loop's check)
+		lay::setConsoleLayout(player.settings.consoleUi);
+		fprintf(stderr, "layout: %s (start)\n", player.settings.consoleUi ? "Console UI" : "Normal");
 		// what closing the lid does, asked once at a start whose settings.conf names none (not in a scripted run:
 		// its steps and pictures expect the panel as it is; BP_ASK_LID=1 asks there too)
 		if (haveUi && player.settings.lidAsk && (steps.empty() || getenv("BP_ASK_LID"))) ui.askLid();
@@ -834,6 +837,8 @@ int main(int argc, char** argv)
 		if (browserMode)
 		{
 			ui.startBrowser(player, startFolder);
+			// Console UI opens on its main menu (a folder named on the command line opens as it always did)
+			if (startFolder.empty()) ui.startMenu(player);
 			player.showIdle(true);
 			player.wakeOutput();
 		}
@@ -2384,6 +2389,16 @@ int main(int argc, char** argv)
 				renderPending = true;
 				topDark = false;
 				if (reader.isOpen()) reader.redrawSoon();
+			}
+			// the layout changed (Settings › Power & screens › Console UI, the main menu's More, the first launch): every
+			// page's rect follows lay::consoleLayout(), and a page only one layout has gives way
+			if (shown().settings.consoleUi != lay::consoleLayout())
+			{
+				lay::setConsoleLayout(shown().settings.consoleUi);
+				fprintf(stderr, "layout: %s\n", lay::consoleLayout() ? "Console UI" : "Normal");
+				ui.layoutChanged(shown());
+				refresh = true;
+				renderPending = true;
 			}
 			// the manga reader's downloads move on (nothing while its network side hasn't started)
 			mangaNet->pump(now);

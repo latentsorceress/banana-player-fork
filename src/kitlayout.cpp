@@ -842,15 +842,96 @@ namespace bp
 		bool boostBadgeDanger(int boostPct) { return boostPct > 120; }
 		int badgeW(int textW, bool glyph) { return 2 * BADGE_PAD + (glyph ? 16 + 4 : 0) + textW; }
 
+		namespace
+		{
+			bool consoleOn = false;	// (Normal until main reads the settings)
+		}
+
+		void setConsoleLayout(bool on) { consoleOn = on; }
+		bool consoleLayout() { return consoleOn; }
+
 		Shell shell()
 		{
 			Shell s;
-			s.rail = {0, 0, RAIL_W, PANEL_H};
-			s.main = {RAIL_W, 0, PANEL_W - RAIL_W, PANEL_H};
-			s.header = {RAIL_W, 0, s.main.w, SHELL_HEAD};
-			s.hints = {RAIL_W, PANEL_H - HINTS_H, s.main.w, HINTS_H};
-			s.body = {RAIL_W, SHELL_HEAD + SP6, s.main.w, s.hints.y - SHELL_HEAD - SP6};
+			const int railW = consoleOn ? 0 : RAIL_W;
+			s.rail = {0, 0, railW, PANEL_H};
+			s.main = {railW, 0, PANEL_W - railW, PANEL_H};
+			s.header = {railW, 0, s.main.w, SHELL_HEAD};
+			s.hints = {railW, PANEL_H - HINTS_H, s.main.w, HINTS_H};
+			s.body = {railW, SHELL_HEAD + SP6, s.main.w, s.hints.y - SHELL_HEAD - SP6};
 			return s;
+		}
+
+		MainMenu mainMenu()
+		{
+			MainMenu m;
+			m.header = {0, 0, PANEL_W, SHELL_HEAD};
+			m.more = {PANEL_W - 10 - 56, 3, 56, 48};
+			m.top = {MENU_PAD, SHELL_HEAD + SP6, PANEL_W - 2 * MENU_PAD, HOME_CONTINUE_H};
+			m.hints = {0, PANEL_H - HINTS_H, PANEL_W, HINTS_H};
+			// the grid fills what is left between the top row and the hints, 10 apart; columns share the width
+			// exactly (144 / 145)
+			int top = m.top.y + m.top.h + MENU_GAP, bottom = m.hints.y - SP6;
+			int rows = MENU_TILES / MENU_COLS, h = (bottom - top - (rows - 1) * MENU_GAP) / rows;
+			int span = m.top.w + MENU_GAP;
+			for (int i = 0; i < MENU_TILES; i++)
+			{
+				int c = i % MENU_COLS, r = i / MENU_COLS;
+				int x0 = m.top.x + c * span / MENU_COLS, x1 = m.top.x + (c + 1) * span / MENU_COLS - MENU_GAP;
+				m.tile[i] = {x0, top + r * (h + MENU_GAP), x1 - x0, h};
+			}
+			return m;
+		}
+
+		int mainMenuAt(const MainMenu& m, int x, int y)
+		{
+			if (Box{m.more.x - 12, 0, m.more.w + 24, SHELL_HEAD + 2}.hit(x, y)) return MENU_AT_MORE;
+			if (m.top.hit(x, y)) return MENU_AT_TOP;
+			for (int i = 0; i < MENU_TILES; i++)
+				if (m.tile[i].hit(x, y)) return i;
+			return -1;
+		}
+
+		int mainMenuStep(int at, int dx, int dy, int& col)
+		{
+			if (at == MENU_AT_TOP)
+				return dy > 0 ? std::clamp(col, 0, MENU_COLS - 1) : at;	// (Left / Right: nothing along the top row)
+			int c = at % MENU_COLS, r = at / MENU_COLS, rows = MENU_TILES / MENU_COLS;
+			if (dy < 0 && r == 0)
+			{
+				col = c;	// Down comes back to this column
+				return MENU_AT_TOP;
+			}
+			// no wrap: the edges stop the cursor
+			c = std::clamp(c + dx, 0, MENU_COLS - 1);
+			r = std::clamp(r + dy, 0, rows - 1);
+			col = c;
+			return r * MENU_COLS + c;
+		}
+
+		SectionStrip sectionStrip(int n, int on, int onW, int capW)
+		{
+			SectionStrip s;
+			s.area = {0, 0, PANEL_W, SHELL_HEAD};
+			int total = 2 * capW + 2 * STRIP_GAP + n * STRIP_CELL_W + (n - 1) * STRIP_GAP + (on >= 0 ? onW : 0);
+			int x = std::max(0, (PANEL_W - total) / 2), y = (SHELL_HEAD - STRIP_CELL_H) / 2;
+			s.l2 = {x, y, capW, STRIP_CELL_H};
+			x += capW + STRIP_GAP;
+			for (int i = 0; i < n; i++)
+			{
+				int w = STRIP_CELL_W + (i == on ? onW : 0);
+				s.cell.push_back({x, y, w, STRIP_CELL_H});
+				x += w + STRIP_GAP;
+			}
+			s.r2 = {x, y, capW, STRIP_CELL_H};
+			return s;
+		}
+
+		int sectionStripAt(const SectionStrip& s, int x, int y)
+		{
+			for (size_t i = 0; i < s.cell.size(); i++)
+				if (s.cell[i].hit(x, y)) return (int)i;
+			return -1;
 		}
 
 		PlaylistPage playlistPage(Box body, int keys, int barKeys)

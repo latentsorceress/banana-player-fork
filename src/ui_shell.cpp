@@ -15,6 +15,7 @@
 #include "ui_videos.h"
 #include "ui_books.h"
 #include "ui_catalogs.h"
+#include "ui_menu.h"
 #include "format.h"
 #include "netpath.h"
 #include <algorithm>
@@ -58,6 +59,7 @@ namespace bp
 	Ui::Shell::Section Ui::Shell::section(const Player& p) const
 	{
 		if (ui.page == Page::Settings) return Section::Settings;
+		if (ui.page == Page::About) return Section::About;
 		// the library sections, filled by themselves from the cards (Music's third view is the browser's own
 		// Playlists page, drawn under Music)
 		if (ui.page == Page::Music) return Section::Music;
@@ -175,13 +177,28 @@ namespace bp
 			ui.setGroup = -1;
 			ui.cursor = ui.scroll = 0;
 			break;
+		case Section::About: ui.scroll = 0; break;
 		}
 	}
 
 	Ui::ShellHead Ui::Shell::head(const Player& p) const
 	{
 		ShellHead h = pageHead(p);
-		if (atSectionHome(p))
+		if (atSectionHome(p) && ui.consoleUi())
+		{
+			// Console UI: a place's top leads to the main menu, so its back key is the menu's grid and B says so
+			h.back = true;
+			h.menu = true;
+			h.cancel = false;
+			for (Hint& x : h.hints)
+				if (x.key == "B" || x.key.rfind("B/", 0) == 0) { x.key = "B"; x.verb = "Main menu"; }
+			if (std::none_of(h.hints.begin(), h.hints.end(), [](const Hint& x) { return x.key == "B"; }))
+			{
+				auto at = std::find_if(h.hints.begin(), h.hints.end(), [](const Hint& x) { return x.key == "L2/R2"; });
+				h.hints.insert(at, Hint{"B", "Main menu"});
+			}
+		}
+		else if (atSectionHome(p))
 		{
 			// a section's home is where B stops (it asks to quit): no back key, B's hint says Quit ("B/START Back": START's alone)
 			h.back = false;
@@ -355,6 +372,14 @@ namespace bp
 			ui.openSettings(p, false);
 			return;
 		}
+		if (s == Section::About)
+		{
+			// Console UI's About tile: today's About page, as a place (B goes to the main menu, not Settings' tiles)
+			ui.settingsOver = false;
+			ui.openAbout(p);
+			ui.aboutAsPlace = true;
+			return;
+		}
 		// where the Extensions section was left (Manga, where you were; its list): the rail's rule
 		if (ui.manga) ui.manga->sectionLeft(ui.page);
 		ui.browse->backDir.clear();	// (a Show in Files' way back ends when the rail goes elsewhere)
@@ -419,10 +444,12 @@ namespace bp
 			return true;
 		}
 		// a section's home: B stops there (it never goes Home; the header shows no back key)
-		// (a section's home B asks to quit; with the keyboard open B is the keyboard's)
+		// (a section's home B asks to quit; with the keyboard open B is the keyboard's). Console UI: the main menu
 		if (b == Button::B && atSectionHome(p))
 		{
-			if (!ui.kbOpen) ui.askQuit();
+			if (ui.kbOpen) return true;
+			if (ui.consoleUi()) toMenu(p);
+			else ui.askQuit();
 			return true;
 		}
 		// Search keeps every other key: LEFT / RIGHT move its caret (or its page), SELECT its keyboard's layer.
@@ -439,6 +466,11 @@ namespace bp
 		// an open form, a select mode and the picker keep their keys: the section step does not take them away
 		if (ui.page == Page::Browse && (modal || br.browseDir == FORMDIR || br.browseDir == FINDNET))
 			return false;
+		if (ui.consoleUi())
+		{
+			stepSection(b == Button::R2 ? 1 : -1, p);
+			return true;
+		}
 		std::vector<Cell> cs = cells(p);
 		if (cs.empty()) return false;
 		int n = (int)cs.size() + 1;	// + Settings, pinned at the foot and in the ring
@@ -533,7 +565,7 @@ namespace bp
 		railDrag = railMoved = false;
 		// the rail: Search at the top, a cell opens its section, Settings at the foot; the blank parts take the touch
 		// (nothing of the page is under the strip). Its sections also take a drag (a tap opens one)
-		if (x < lay::RAIL_W)
+		if (x < s.main.x)
 		{
 			if (r.search.hit(x, y))
 			{
@@ -610,7 +642,8 @@ namespace bp
 		lay::Box back, more;
 		frameRects(p, h, back, more);
 		// the header's two ask for the quiet look: a glyph alone in Clean, the same touch area (rule 5)
-		if (h.back) k.iconKey(back, h.cancel ? G_CROSS : G_BACK, pressedFrame == F_BACK, h.cancel ? 2 : 3, true);
+		if (h.back) k.iconKey(back, h.cancel ? G_CROSS : h.menu ? G_GRID : G_BACK, pressedFrame == F_BACK, h.cancel || h.menu ? 2 : 3, true);
+		if (h.brand) k.brandMark(lay::shell().main.x + 16, (lay::SHELL_HEAD - 30) / 2, 30);
 		if (h.more) k.iconKey(more, G_MORE, pressedFrame == F_MORE, 2, true);
 		int cy = 27;
 		Kit::Status st;
@@ -634,7 +667,7 @@ namespace bp
 		// the right slot (a badge, Settings' neighbours) keeps 8 before the status cluster, so the pair beside the
 		// clock never touches it
 		if (h.right) left = h.right(left - lay::SP8, cy);
-		int x = h.back ? back.x + back.w + 10 : lay::RAIL_W + 16;
+		int x = h.back ? back.x + back.w + 10 : h.brand ? lay::shell().main.x + 16 + 30 + 12 : lay::shell().main.x + 16;
 		int right = left - 14;	// the title ends before the status cluster (Search is the rail's key)
 		if (right <= x + 20) return;
 		if (!h.title.empty()) ui.drawTextMid(h.title, F_NORMAL, TEXT, x, cy - 7, right - x);
@@ -653,6 +686,13 @@ namespace bp
 		Kit& k = *ui.kit;
 		// the header's ground (the body is the page's; the rail covers its own 78 either way)
 		if (!ui.groundIsBackdrop) ui.fill({s.main.x, 0, s.main.w, lay::SHELL_HEAD}, BG);	// (Match album art: the backdrop shows)
+		if (ui.consoleUi())
+		{
+			// Console UI: no rail (the main menu has the places; L2 / R2 step them, the strip shows where)
+			drawHeader(h, p);
+			k.hints(s.hints, h.hints);
+			return;
+		}
 		std::vector<Cell> cs = cells(p);
 		lay::Rail r = lay::rail((int)cs.size(), lay::PANEL_H, railScroll);
 		std::vector<KitNew::RailItem> items;
@@ -676,5 +716,93 @@ namespace bp
 			searchLit, pressedFrame == F_SEARCH, live, live && bp.paused, npPicture);
 		drawHeader(h, p);
 		k.hints(s.hints, h.hints);
+	}
+
+	// ---- Console UI: the places in the main menu's order, the section strip, the way to the menu ----
+
+	void Ui::Shell::stepSection(int dir, Player& p)
+	{
+		const auto& order = MainMenu::order();
+		int n = (int)order.size();
+		int at = MainMenu::tileOf(section(p));
+		int next = ((std::max(0, at) + dir) % n + n) % n;
+		fprintf(stderr, "ui: L2/R2, place %d -> %d (Console UI)\n", at, next);
+		stripUntil = SDL_GetTicks() + lay::STRIP_MS;
+		openSection(order[next], p);
+	}
+
+	bool Ui::Shell::stripShown() const
+	{
+		return ui.consoleUi() && stripUntil && SDL_GetTicks() < stripUntil;
+	}
+
+	std::string Ui::Shell::stripSig() const
+	{
+		return stripShown() ? "|strip" + std::to_string(stripPressed) : "";
+	}
+
+	void Ui::Shell::toMenu(Player& p)
+	{
+		ui.mainMenu->open(p, std::max(lay::MENU_AT_TOP, MainMenu::tileOf(section(p))), false);
+	}
+
+	namespace
+	{
+		const char* const PLACE_NAMES[] = {"Recent", "Files", "Music", "Videos", "Books", "Extensions", "Settings", "About"};
+		const Ui::Glyph* const PLACE_GLYPHS[] = {&G_CLOCK, &G_FOLDER, &G_NOTE, &G_FILM, &G_BOOK, &G_BLOCKS, &G_GEAR, &G_INFO};
+	}
+
+	void Ui::Shell::drawStrip(const Player& p)
+	{
+		if (!stripShown()) return;
+		Kit& k = *ui.kit;
+		const auto& order = MainMenu::order();
+		int on = MainMenu::tileOf(section(p));
+		int capW = std::max(k.capsW("L2"), k.capsW("R2"));
+		int onW = on >= 0 ? 6 + k.textW(PLACE_NAMES[on], F_P14) : 0;
+		lay::SectionStrip st = lay::sectionStrip((int)order.size(), on, onW, capW);
+		ui.fill(st.area, BG);
+		ui.fill({0, st.area.h - 1, lay::PANEL_W, 1}, RULE);
+		k.caps("L2", st.l2.x, st.l2.y + st.l2.h / 2);
+		k.caps("R2", st.r2.x, st.r2.y + st.r2.h / 2);
+		for (int i = 0; i < (int)st.cell.size(); i++)
+		{
+			lay::Box c = st.cell[i];
+			bool lit = i == on;
+			if (lit)
+			{
+				// the open place: the menu's accent fill and its lip (the strip says where L2 / R2 went)
+				ui.fillRound(c, sdl(theme::lipOf(theme::ACCENT)), theme::kitRadius(R_BUTTON));
+				ui.fillRound({c.x, c.y, c.w, c.h - theme::LIP}, ACCENT, theme::kitRadius(R_BUTTON));
+			}
+			else ui.fillRound(c, i == stripPressed ? PRESSED : TRACK, theme::kitRadius(R_BUTTON));
+			SDL_Color ink = lit ? ON_ACCENT : TEXT;
+			int gx = c.x + lay::STRIP_CELL_W / 2;
+			ui.drawGlyphMid(*PLACE_GLYPHS[i], gx, c.y + c.h / 2 - (lit ? 1 : 0), ink, 2);
+			if (lit) ui.drawTextMid(PLACE_NAMES[i], F_P14, ink, c.x + lay::STRIP_CELL_W - 6, c.y + c.h / 2 - 1);
+		}
+	}
+
+	bool Ui::Shell::stripPointer(const Pointer& pt, int x, int y, Player& p)
+	{
+		if (!stripShown() || y >= lay::SHELL_HEAD) { stripPressed = -1; return false; }
+		Kit& k = *ui.kit;
+		int on = MainMenu::tileOf(section(p));
+		int capW = std::max(k.capsW("L2"), k.capsW("R2"));
+		lay::SectionStrip st = lay::sectionStrip((int)MainMenu::order().size(), on, on >= 0 ? 6 + k.textW(PLACE_NAMES[on], F_P14) : 0, capW);
+		int at = lay::sectionStripAt(st, x, y);
+		if (pt.kind == Pointer::Down) stripPressed = at;
+		else if (pt.kind == Pointer::Up)
+		{
+			int was = stripPressed;
+			stripPressed = -1;
+			if (was >= 0 && was == at)
+			{
+				fprintf(stderr, "touch: section strip, %s\n", PLACE_NAMES[at]);
+				stripUntil = SDL_GetTicks() + lay::STRIP_MS;
+				openSection(MainMenu::order()[at], p);
+			}
+		}
+		return true;
 	}
 }
