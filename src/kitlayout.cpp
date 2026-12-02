@@ -927,6 +927,42 @@ namespace bp
 			return s;
 		}
 
+		SetupStep setupStep()
+		{
+			SetupStep s;
+			s.header = {0, 0, PANEL_W, SHELL_HEAD};
+			s.back = {10, 3, 56, 48};
+			s.brand = {16, (SHELL_HEAD - 30) / 2, 30, 30};
+			s.title = {78, 0, 360, SHELL_HEAD};
+			s.dots = {PANEL_W - 16 - 120, 0, 120, SHELL_HEAD};
+			s.question = {18, 62, PANEL_W - 36, 30};
+			s.line = {18, 94, PANEL_W - 36, 18};
+			s.card[0] = {16, 122, 299, 236};
+			s.card[1] = {325, 122, 299, 236};
+			s.foot = {16, 374, PANEL_W - 32, 18};
+			s.hints = {0, PANEL_H - HINTS_H, PANEL_W, HINTS_H};
+			return s;
+		}
+
+		ChoiceCard choiceCard(Box card)
+		{
+			ChoiceCard c;
+			c.box = card;
+			c.pic = {card.x + (card.w - 180) / 2, card.y + 14, 180, 134};
+			c.radio = {card.x + 20, card.y + 162, 14, 14};
+			c.name = {c.radio.x + 14 + 8, card.y + 156, card.w - 20 - 14 - 8 - 14, 26};
+			c.text = {card.x + 12, card.y + 186, card.w - 24, card.h - 186 - 8};
+			return c;
+		}
+
+		int setupAt(const SetupStep& s, int x, int y, bool back)
+		{
+			if (back && Box{0, 0, s.back.x + s.back.w + 12, SHELL_HEAD + 2}.hit(x, y)) return SETUP_AT_BACK;
+			for (int i = 0; i < 2; i++)
+				if (s.card[i].hit(x, y)) return i;
+			return -1;
+		}
+
 		int sectionStripAt(const SectionStrip& s, int x, int y)
 		{
 			for (size_t i = 0; i < s.cell.size(); i++)

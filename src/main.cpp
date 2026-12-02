@@ -512,9 +512,10 @@ int main(int argc, char** argv)
 		// the layout settings.conf names (Console UI or Normal), before anything is laid out (a change: the loop's check)
 		lay::setConsoleLayout(player.settings.consoleUi);
 		fprintf(stderr, "layout: %s (start)\n", player.settings.consoleUi ? "Console UI" : "Normal");
-		// what closing the lid does, asked once at a start whose settings.conf names none (not in a scripted run:
-		// its steps and pictures expect the panel as it is; BP_ASK_LID=1 asks there too)
-		if (haveUi && player.settings.lidAsk && (steps.empty() || getenv("BP_ASK_LID"))) ui.askLid();
+		// the first launch's questions: the layout (not yet asked) and what closing the lid does (settings.conf names
+		// none). Not in a scripted run: its steps and pictures expect the panel as it is; BP_ASK_LID=1 asks there too
+		if (haveUi && (player.settings.lidAsk || !player.settings.layoutAsked) && (steps.empty() || getenv("BP_ASK_LID")))
+			ui.askSetup(player);
 		// the built-in updater: for the installed package (bin/ beside VERSION), not a build on a computer
 		// (BP_PACKAGE_DIR stands in for one in tests)
 		// never destroyed: a download under way doesn't hold up quitting (the process ends it; the next start clears

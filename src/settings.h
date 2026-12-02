@@ -184,7 +184,7 @@ namespace bp
 		bool sleepTimerPause = false;
 		// minutes the sleep timer's snooze adds (A in its last minute, X in its sheet, the page's "10 more min")
 		int sleepSnooze = 10;
-		// (not saved) the file named no lid-close: the choice is asked once at start (Ui::askLid), then kept
+		// (not saved) the file named no lid-close: the choice is asked once at start (Ui::askSetup), then kept
 		bool lidAsk = false;
 		// the bottom panel's layout (Settings › Power & screens › Console UI): Console UI (true: a full-screen main menu,
 		// no rail, docs/redesign/console-ui) or Normal (the rail); the default since 0.10

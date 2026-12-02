@@ -1258,10 +1258,12 @@ namespace bp
 		struct AlertBox;
 	public:
 		void alert(const std::string& title, const std::string& text = "");
-		// the first start with no lid-close in settings.conf: what closing the lid does, asked once (Pause first);
-		// the answer is saved, so it isn't asked again (LidAskBox in ui_overlay.cpp)
-		void askLid();
-		struct LidAskBox;
+		// The first launch (docs/redesign/console-ui, decision 15), over the whole panel: the layout (Console UI or
+		// Normal; not yet asked: Settings::layoutAsked), then what closing the lid does (none in settings.conf:
+		// Settings::lidAsk). Someone updating is asked the layout alone. A choice is required on each; the answers are
+		// saved, so neither is asked again (SetupBox in ui_setup.cpp)
+		void askSetup(const Player& p);
+		struct SetupBox;
 		// Opening Manga while a video plays (docs/redesign: manga-guard, ext-section-video): the confirm sheet that
 		// says the video stops, Stay focused and B, with "Don't ask again" (the manga-ask-video setting). Pushed by
 		// the Extensions page's Manga row (MangaGuard in ui_ext.cpp); a song or a photo is never asked about.

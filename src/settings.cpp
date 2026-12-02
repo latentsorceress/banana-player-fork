@@ -700,7 +700,7 @@ namespace bp
 			D::flag("layout", &Settings::consoleUi, "normal", "console")
 				.page(SG_SCREEN, 6, "Console UI", "Console UI: the app opens on a main menu of big tiles, every page uses the whole screen, START opens the menu from anywhere and L2 / R2 step the sections. Normal: the sections are a rail at the left, START opens Settings.")
 				.shownAs(SHOWN_LAYOUT),
-			D::flag("layout-asked", &Settings::layoutAsked),	// (no row: the first-launch question was answered)
+			D::flag("layout-asked", &Settings::layoutAsked),	// (no row: the first launch's layout question was answered)
 			D::choice("clock", &Settings::clock, CLOCK_IDS, CLOCKS)
 				.page(SG_SCREEN, 130, "Clock", "The time in the top corner of this screen").shownAs(CLOCK_NAMES).stepped(true),
 			// (not round: Never at one end, 5 minutes at the other)

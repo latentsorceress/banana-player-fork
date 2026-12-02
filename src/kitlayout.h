@@ -549,6 +549,25 @@ namespace bp
 		SectionStrip sectionStrip(int n, int on, int onW, int capW);
 		int sectionStripAt(const SectionStrip& s, int x, int y);	// the cell under (x, y), -1 none
 
+		// The first launch's step (docs/redesign/console-ui, "Choice card and setup step"), over the whole panel: a
+		// header (the brand, or a back key; the title; the step's dots and "1 of 2"), the question and its line, two
+		// choice cards side by side, a centred line of what comes next, the hint bar.
+		struct SetupStep
+		{
+			Box header, back, brand, title, dots, question, line, foot, hints;
+			Box card[2];
+		};
+		SetupStep setupStep();
+		// a choice card: the picture at the top, then the radio and the name (and a pill) on a line, then its words
+		struct ChoiceCard
+		{
+			Box box, pic, radio, name, text;
+		};
+		ChoiceCard choiceCard(Box card);
+		// the piece under (x, y): 0 or 1 a card, SETUP_AT_BACK the header's back key, -1 nothing
+		constexpr int SETUP_AT_BACK = -2;
+		int setupAt(const SetupStep& s, int x, int y, bool back);
+
 		// ---- A playlist's page (docs/redesign: playlists, playlist, playlist-select, playlist-move, liked) ----
 		// Inside `body`: an optional row of keys (Play, Shuffle and Add; Liked has no Add), then the rows, and at the
 		// foot an optional select bar (3 keys) or move bar (2). Rows are 52 tall, 2 apart; the bar 56, 6 above the
