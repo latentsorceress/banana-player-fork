@@ -608,6 +608,26 @@ namespace bp
 		if (woke) reader.redrawSoon();
 	}
 
+	void TopScreen::dimOver(int w, int h)
+	{
+		topDimDrawn = topDimNow;
+		if (topDimNow <= 0) return;
+		if (!dimReady)
+		{
+	#ifdef BP_GLES
+			dimReady = dimRender.init([](const char* n) { return SDL_GL_GetProcAddress(n); }, true);
+	#else
+			dimReady = dimRender.init([](const char* n) { return SDL_GL_GetProcAddress(n); }, false);
+	#endif
+			if (!dimReady) return;
+			dimRender.setUploadAll(true);
+			dimRender.setKeepScreen(true);	// (over what was just drawn)
+			dimRender.addPage(0, 1, 1, std::make_shared<std::vector<uint8_t>>(std::vector<uint8_t>{0, 0, 0, 255}));
+		}
+		// one black pixel stretched over the panel at the dim's alpha
+		dimRender.draw(std::vector<PageRenderer::Placed>{{0, 0, 0, (float)w, (float)h, false, true, topDimNow, true}}, w, h);
+	}
+
 	void TopScreen::draw(Player& player, Player& photos, Player& shown, const Ui& ui, Uint32 now, bool refresh, Uint32 levelUntil,
 		std::atomic<bool>& renderPending)
 	{
@@ -698,6 +718,33 @@ namespace bp
 				shown.playing() && !shown.paused && !photos.playing() && now - std::max(ui.lastInputAt(), topOffFrom) >= (Uint32)secs * 1000;
 			// the sleep timer ran out: dark whatever the panel showed, until a key or a touch (ui_sleep.h)
 			sleepBlack = ui.sleep && ui.sleep->dark();
+			// the idle rule (topscreen.h): Book held sideways, or the player's picture paused or stopped. Dims for the
+			// last 5 s (Dim before turning off), then black; any press or touch brings it back
+			{
+				bool bookTop = onTop(ui) && ((reader.isOpen() && reader.book()) || (textReader.isOpen() && textReader.book()));
+				bool stillTop = !reader.isOpen() && !textReader.isOpen() && !qrNow && !paneNow && !photos.playing() &&
+					(!shown.playing() || shown.paused);
+				int kind = bookTop ? 1 : stillTop ? 2 : 0;
+				if (kind != ruleKind)
+				{
+					ruleKind = kind;
+					ruleFrom = now;
+				}
+				int rs = kind == 1 ? screenOffSeconds(shown.settings.readScreenOff) : kind == 2 ? screenOffSeconds(shown.settings.screenOffAfter) : 0;
+				Uint32 idle = now - std::max(ui.lastInputAt(), ruleFrom);
+				bool ruleBlack = rs > 0 && idle >= (Uint32)rs * 1000;
+				float dim = 0;
+				if (rs > 5 && !ruleBlack && shown.settings.dimBeforeOff && idle + 5000 >= (Uint32)rs * 1000)
+				{
+					// eased in over 1.2 s from the moment the last 5 s began (the bottom panel's DIM_RAMP_MS)
+					double f = std::min(1.0, (idle + 5000 - (Uint32)rs * 1000) / 1200.0);
+					dim = DIM_TOP * (float)(f * f * (3 - 2 * f));
+				}
+				if (ruleBlack && !topBlack) fprintf(stderr, "top: black (%s, %d s untouched)\n", kind == 1 ? "Book, Screen off in Book" : "paused or stopped", rs);
+				topDimNow = dim;
+				if (topDimNow != topDimDrawn) refresh = true;	// (a still picture is drawn again at each step)
+				sleepBlack = sleepBlack || ruleBlack;
+			}
 			black = black || sleepBlack;
 			if (black != topBlack)
 			{
@@ -711,7 +758,7 @@ namespace bp
 				}
 			}
 		}
-		if (sleepBlack) drawBlack("the sleep timer");
+		if (sleepBlack) drawBlack(ui.sleep && ui.sleep->dark() ? "the sleep timer" : "idle");
 		else if (qrNow)
 		{
 			// About's support QR, large: the panel's own picture, 1:1 (a still: drawn again when it changes, and
@@ -761,6 +808,7 @@ namespace bp
 					FrameWatchScope fw("reader draw");
 					reader.draw(w, h);
 				}
+				dimOver(w, h);
 				SDL_GL_SwapWindow(top);
 			}
 		}
@@ -774,6 +822,7 @@ namespace bp
 				int w, h;
 				SDL_GL_GetDrawableSize(top, &w, &h);
 				textReader.draw(w, h);
+				dimOver(w, h);
 				SDL_GL_SwapWindow(top);
 			}
 		}
@@ -806,6 +855,7 @@ namespace bp
 					if (bgLeaving && bgUp && bgReady) drawBackdropPages(w, h, true);	// the song's page, fading out over the idle picture
 				}
 				if (r < 0 && topDraws < 5) fprintf(stderr, "top: mpv couldn't draw (%d) at %u ms\n", r, SDL_GetTicks());
+				dimOver(w, h);
 				SDL_GL_SwapWindow(top);
 				player.reportSwap();
 				topDark = true;
@@ -822,6 +872,7 @@ namespace bp
 			{
 				if (shown.groundClear()) groundFrame(shown, w, h);	// (a song's visualizer not up yet)
 				else shown.render(w, h);
+				dimOver(w, h);
 				SDL_GL_SwapWindow(top);
 				shown.reportSwap();
 			}

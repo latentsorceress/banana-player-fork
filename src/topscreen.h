@@ -69,6 +69,15 @@ namespace bp
 		Uint32 topOffFrom = 0;
 		std::string topOffPath;
 		bool topDark = false;	// the top panel cleared while there's no video
+		// the top panel's idle rule: Book held sideways (Screen off in Book, whatever plays), or the player's picture
+		// paused or stopped (Screen off (music)'s delay); playing, the player's picture never dims. What is drawn dims
+		// for the last 5 s (dimOver: black at topDimNow over it, before each swap), then the panel is drawn black
+		float topDimNow = 0, topDimDrawn = 0;
+		int ruleKind = 0;	// 0 none, 1 Book, 2 the player's picture still (paused, stopped)
+		Uint32 ruleFrom = 0;	// the rule's clock starts no earlier than this (the pause, the stop, the book held)
+		PageRenderer dimRender;
+		bool dimReady = false;
+		void dimOver(int w, int h);
 		int topDraws = 0;
 		bool logNextTop = false;
 		// About's support QR, large (Ui::aboutQrUp): the panel's own picture while it is up, composed at its pixels
@@ -114,6 +123,8 @@ namespace bp
 		uint64_t nativeNext = 0;	// (performance counter) when the next frame is due
 		static constexpr double NATIVE_EARLY_MS = 1.5;	// a frame drawn this early counts as due (the loop's wake is ms-grained)
 		bool nativeLayerDirty = false;	// mpv has a new picture for the layer
+		bool dimming() const { return topDimNow != topDimDrawn || (topDimNow > 0 && topDimNow < DIM_TOP); }	// (main's loop turns quickly)
+		static constexpr float DIM_TOP = 0.67f;	// at its darkest: a third of the light, the bottom panel's dim
 		bool nativeActive = false;	// the last pass drew (or would have drawn) the native style, not a reader's pages
 		// the loop's wait: ms till the native style's next frame is due, -1 when none is (not up, paused)
 		int nativeWaitMs(Player& shown);

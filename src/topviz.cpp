@@ -404,6 +404,7 @@ namespace bp
 		SDL_GL_GetDrawableSize(top, &w, &h);
 		nativeFrame(shown, w, h, nativeLayerDirty || first || refresh, true);
 		nativeLayerDirty = false;
+		dimOver(w, h);	// (paused: the idle rule's dim)
 		const uint64_t s0 = SDL_GetPerformanceCounter();
 		SDL_GL_SwapWindow(top);
 		const uint64_t s1 = SDL_GetPerformanceCounter();

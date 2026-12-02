@@ -564,7 +564,12 @@ namespace bp
 		// (a song's own timer, and a video's: Never by default, its controls are what one reaches for)
 		int offSecs = screenOffSeconds(p.playingAudio() ? p.settings.screenOffAfter : p.settings.screenOffVideo);
 		bool viewing = p.playingPhoto() || pageReader->readerStatus.open || (docs && docs->textStatus.open);
-		if (offSecs > 0 && panel.on() && p.playing() && !viewing && !p.paused && !p.loading() && p.error.empty() &&
+		// Book held sideways: both panels are pages, and both go dark together after Screen off in Book, whatever
+		// plays (the top panel's half: TopScreen's idle rule, on the same last input)
+		bool bookHeld = (pageReader->readerStatus.open && pageReader->readerStatus.book) || (docs && docs->textStatus.open && docs->textStatus.book);
+		if (bookHeld) offSecs = screenOffSeconds(p.settings.readScreenOff);
+		bool offRuns = bookHeld || (p.playing() && !viewing && !p.paused && !p.loading() && p.error.empty());
+		if (offSecs > 0 && panel.on() && offRuns &&
 			!kbOpen && !topOverlay() && !popupShown(p) && !slide.on && SDL_GetTicks() - webInputAt >= (Uint32)offSecs * 1000)
 		{
 			undim();	// (its level back under the dark: it comes back lit at full)
@@ -576,7 +581,7 @@ namespace bp
 			Uint32 idle = SDL_GetTicks() - webInputAt;
 			int a = 0;
 			bool cancels = false;
-			bool offWait = offSecs > 0 && panel.on() && p.playing() && !viewing && !p.paused && !p.loading() && p.error.empty() &&
+			bool offWait = offSecs > 0 && panel.on() && offRuns &&
 				!kbOpen && !topOverlay() && !popupShown(p) && !slide.on;
 			if (p.settings.dimBeforeOff && offWait && offSecs > 5 && idle + 5000 >= (Uint32)offSecs * 1000)
 			{

@@ -203,6 +203,9 @@ namespace bp
 		bool dimBeforeOff = true;
 		// reading (a book, a comic, a document): the bottom panel veiled after that long untouched (a touch lifts it)
 		int readDimAfter = SOFF_60;
+		// Book held sideways (a page on each panel): both dim for the last 5 s, then go dark after that long untouched,
+		// whatever plays (Screen off (music)'s 30 s is too short a read; the dim-the-controls veil never covers a page)
+		int readScreenOff = SOFF_120;
 		// a copy, a download or an update holds the handheld awake (the player's idle sleep: idlesleep.h)
 		bool stayAwakeJobs = true;
 		// the film's look, kept (Settings > Playback > Picture look)

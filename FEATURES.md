@@ -1173,6 +1173,7 @@ opens the Subtitles group; **B** there goes back to that sheet, on Subtitles.
 | **Reading** | Font, Text size, Line spacing, Margins, Colours | Serif, Large, Normal, Normal, Match theme | The defaults for every TXT and EPUB; each book's own Text options (START) still overrides them for that book. Five text sizes; Medium is the smallest that reads comfortably on the handheld |
 | | Text opens as | Scroll | Scroll down the page, or Book: held sideways with a page on each screen |
 | | PDF opens as | Single page | Single page, or Strip: a PDF's pages one after another |
+| | Screen off in Book | 2 minutes | Held sideways in Book (a page on each screen), both pages dim for the last 5 seconds (with Dim before turning off) and then turn off after that long untouched, music playing or not. A touch or any button brings them back |
 | | Dim the controls while reading | 1 minute | A book, comic or document open: this screen dims after that long untouched; a touch lifts it and still turns the page. Never turns it off, and never dims while this screen shows a page itself (Book held sideways, Fullscreen) |
 | **Files & history** | Remember last folder | Off | The file list opens where you last were |
 | | Show hidden folders | Off | Shows folders you've hidden (they contain a `.hidden` file), so you can unhide them |
@@ -1185,7 +1186,7 @@ opens the Subtitles group; **B** there goes back to that sheet, on Subtitles.
 | | Same for both screens | On | One brightness for both screens; off, each its own |
 | | Screen off (music) | 30 seconds | While a song plays, the bottom screen turns off by itself after that long without a touch or a button: Never, 15 or 30 seconds, 1, 2 or 5 minutes. Not while paused, and never while a photo, a comic or a document is shown. A touch or any button brings it back |
 | | Screen off (video) | 30 s | The same while a video plays; Never keeps its seek bar, tracks and subtitles lit and ready to touch |
-| | Top screen off (music) | Never | While a song plays, the top screen goes black after that long without a press or touch; any press or touch, or the next song, brings it back. Drawn black: the backlight is untouched |
+| | Top screen off (music) | Never | While a song plays, the top screen goes black after that long without a press or touch; any press or touch, or the next song, brings it back. Drawn black: the backlight is untouched. Playing, the player's top screen never dims; paused or stopped, it dims for the last 5 seconds and goes black after Screen off (music)'s delay |
 | | Dim before turning off | On | The last 5 seconds before Screen off: this screen dims smoothly to a third of its brightness, as a phone about to turn off (no countdown; the backlight is lowered for the moment only, never the level BananaOS keeps; on a computer a dark veil stands in); a press or touch then only brings it back to full and does nothing else. The level comes back on a wake, at Screen off and at the quit |
 | | Stay awake for copies and downloads | On | A copy, a move, a chapter download or an update holds off the handheld's own sleep until it is done |
 | | When the lid closes | Pause | What closing the lid does, with something playing or stopped. See [Lid and sleep](#controls) |

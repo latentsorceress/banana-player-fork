@@ -712,6 +712,8 @@ namespace bp
 				.page(SG_SCREEN, 55, "Dim before turning off", "For the last 5 seconds of Screen off's timer this screen dims smoothly to a third of its brightness, as a phone does before it turns off. A press or a touch then only brings it back. Turned off by hand: no warning."),
 			D::flag("stay-awake-jobs", &Settings::stayAwakeJobs)
 				.page(SG_SCREEN, 128, "Stay awake for copies and downloads", "A copy, a move, a chapter download or an update keeps the handheld from sleeping on its own until it is done. Off: it may sleep in the middle."),
+			D::choice("read-screen-off", &Settings::readScreenOff, SCREEN_OFF_IDS, SCREEN_OFFS)
+				.page(SG_READING, 89, "Screen off in Book", "Held sideways in Book, both pages dim for the last 5 seconds and then turn off after that long untouched, music playing or not. A touch or any button brings them back.").shownAs(SCREEN_OFF_LABELS),
 			D::choice("read-dim-after", &Settings::readDimAfter, SCREEN_OFF_IDS, SCREEN_OFFS)
 				.page(SG_READING, 90, "Dim the controls while reading", "While a book, a comic or a document is open, this screen dims after that long untouched. A touch brings it back, and is still a page turn.").shownAs(SCREEN_OFF_LABELS),
 			PICTURE_LOOKS_ENABLED ? D::choice("picture-look", &Settings::pictureLook, LOOK_IDS, PICTURE_LOOKS)
