@@ -9,6 +9,7 @@
 #include "ui_videos.h"
 #include "ui_books.h"
 #include "ui_search.h"
+#include "ui_kit.h"
 #include "previewpane.h"
 #include "playlists.h"
 #include "mediaindex.h"
@@ -152,6 +153,7 @@ namespace bp
 			break;
 		case Button::Start: goBack(p); break;
 		case Button::Select: ui.goNowPlaying(p); break;
+		case Button::X: openMoreSheet(p); break;
 		case Button::L3: ui.search->open(p); break;
 		default: break;
 		}
@@ -182,10 +184,42 @@ namespace bp
 			return false;
 		}
 		if (was == -1 || lay::mainMenuAt(m, x, y) != was) return false;
-		if (was == lay::MENU_AT_TOP && mark) ui.miniToggle(p);	// the play mark pauses
+		if (was == lay::MENU_AT_MORE) openMoreSheet(p);
+		else if (was == lay::MENU_AT_TOP && mark) ui.miniToggle(p);	// the play mark pauses
 		else if (was == lay::MENU_AT_TOP) activateTop(p);
 		else openTile(was, p);
 		return false;
+	}
+
+	void Ui::MainMenu::openMoreSheet(Player& p)
+	{
+		(void)p;
+		ui.openMore([this](const Player&) {
+			MoreSpec m;
+			m.glyph = &G_GRID;
+			m.title = "Main menu";
+			m.note = "Console UI";
+			auto row = [](const Glyph* g, const std::string& label, const std::string& note, std::function<bool(Player&)> act) {
+				MoreItem i;
+				i.glyph = g;
+				i.label = label;
+				i.note = note;
+				i.act = std::move(act);
+				return i;
+			};
+			m.rows.push_back(row(&G_SUN, "Quick settings", "", [this](Player& pl) { ui.toggleQuick(pl); return false; }));
+			// (the dashboard has no tile: its page is here, in Quick settings and in About)
+			m.rows.push_back(row(&G_QR, "Web dashboard", "", [this](Player&) { ui.openWeb(); return false; }));
+			m.rows.push_back(row(&G_HOME, "Back to Normal", "The rail at the left; START opens Settings", [](Player& pl) {
+				Settings st = pl.settings;
+				st.consoleUi = false;
+				pl.setSettings(st);
+				fprintf(stderr, "layout: Normal chosen (the main menu's More)\n");
+				return false;
+			}));
+			m.rows.push_back(row(&G_POWER, "Quit", "", [this](Player&) { ui.askQuit(); return false; }));
+			return m;
+		}, "menumore");
 	}
 
 	// ---- drawing ----
@@ -328,5 +362,7 @@ namespace bp
 			page = Page::Browse;
 			browse->homeView->goHome(Home::HOME_CARDS, 0, p);
 		}
+		// and Home is Console UI's Recent: switched there from Home (its More), the main menu is where to land
+		else if (consoleUi() && page == Page::Browse && browse->atHome()) mainMenu->open(p, lay::MENU_AT_TOP, false);
 	}
 }

@@ -1529,6 +1529,22 @@ namespace bp
 			i.act = [this](Player& pl) { ui.toggleQuick(pl); return false; };
 			right.push_back(i);
 		}
+		if (!ui.consoleUi())
+		{
+			// Normal's way to the other layout (Console UI's main menu has Back to Normal)
+			MoreItem i;
+			i.glyph = &G_GRID;
+			i.label = "Console UI";
+			i.note = "A main menu; every page the whole width";
+			i.act = [](Player& pl) {
+				Settings st = pl.settings;
+				st.consoleUi = true;
+				pl.setSettings(st);
+				fprintf(stderr, "layout: Console UI chosen (Home's More)\n");
+				return false;
+			};
+			right.push_back(i);
+		}
 		if (!forItem)
 		{
 			m.glyph = &G_HOME;

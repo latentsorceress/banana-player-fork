@@ -51,6 +51,7 @@ namespace bp
 		Uint32 notesAt = 0;
 		void readNotes(const Player& p);
 		void activateTop(Player& p);
+		void openMoreSheet(Player& p);	// X or the header's More: Quick settings, Web dashboard, Back to Normal, Quit
 		std::vector<Hint> hints(const Player& p) const;
 		void drawTop(const lay::Box& box, const Player& p);
 	};
