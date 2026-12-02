@@ -12850,6 +12850,20 @@ static void testKitLayoutPages()
 	CHECK_EQ(g.cell[1].x, g.cell[0].x + ALBUM_ART + ALBUM_COL_GAP);
 	CHECK_EQ(g.cell[4].x + g.cell[4].w, 16 + 5 * ALBUM_ART + 4 * ALBUM_COL_GAP);
 	CHECK_EQ(g.cell[5].y, g.cell[0].y + ALBUM_CELL_H + ALBUM_ROW_GAP);
+	// grown covers (Console UI's body): five fill the width, square, the cell's height follows; with the rail the
+	// width is under five covers' and they stay ALBUM_ART
+	CHECK_EQ(albumArtFor(530, 5), ALBUM_ART);
+	CHECK_EQ(albumArtFor(608, 5), (608 - 4 * ALBUM_COL_GAP) / 5);
+	{
+		int art = albumArtFor(608, 5);
+		AlbumGrid big = albumGrid({16, 100, 608, 400}, 5, 0, 5, art);
+		CHECK(big.cell[4].x + big.cell[4].w <= 16 + 608);
+		CHECK(big.cell[4].x + big.cell[4].w > 16 + 608 - 5);
+		AlbumTile t = albumTile(big.cell[0]);
+		CHECK_EQ(t.cover.w, art);
+		CHECK_EQ(t.cover.h, art);
+		CHECK_EQ(t.artist.y + t.artist.h, big.cell[0].y + albumCellH(art));
+	}
 	CHECK(g.cell[4].y + g.cell[4].h <= 420);
 	CHECK_EQ(g.first, 0);
 	CHECK_EQ(g.shown, 2);

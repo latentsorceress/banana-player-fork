@@ -540,7 +540,7 @@ namespace bp
 
 		// The section strip (Console UI, over the header for 1.5 s after L2 / R2): the L2 cap, a cell per place, the R2
 		// cap, centred. A cell is 44 wide; the open one also carries its name (`onW` more).
-		constexpr int STRIP_CELL_W = 44, STRIP_CELL_H = 40, STRIP_GAP = 5, STRIP_MS = 1500;
+		constexpr int STRIP_CELL_W = 44, STRIP_CELL_H = 40, STRIP_GAP = 5, STRIP_MS = 1500, STRIP_IN_MS = 160, STRIP_OUT_MS = 220;
 		struct SectionStrip
 		{
 			Box area, l2, r2;
@@ -1002,7 +1002,12 @@ namespace bp
 			std::vector<Box> cell;
 			Box rowBox(int r) const;
 		};
-		AlbumGrid albumGrid(Box area, int albums, int first = 0, int cols = 5);
+		// `art`: the covers' side (ALBUM_ART, or albumArtFor's): the cells are that wide and albumCellH(art) tall
+		AlbumGrid albumGrid(Box area, int albums, int first = 0, int cols = 5, int art = ALBUM_ART);
+		// The cover side that fills `w` with `cols` covers ALBUM_COL_GAP apart, never under ALBUM_ART: Console UI's body
+		// (no rail) is 72 wider than five covers, which otherwise sat empty at the right of Music's Albums
+		int albumArtFor(int w, int cols);
+		constexpr int albumCellH(int art) { return art + ALBUM_TITLE_GAP + ALBUM_TITLE_H + ALBUM_ARTIST_GAP + ALBUM_ARTIST_H; }
 		// Manga's Library (screens.js manga: mcell): the same grid of COVER_W x COVER_H covers with their title under
 		// (no bar), five across, 14 apart, rows SP12 apart; `first` is the top row (clamped)
 		constexpr int COVER_GRID_CELL_H = COVER_H + COVER_TITLE_GAP + COVER_TITLE_H;

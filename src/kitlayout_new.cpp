@@ -453,7 +453,8 @@ namespace bp
 		{
 			AlbumTile a;
 			a.box = box;
-			a.cover = {box.x, box.y, std::min(ALBUM_ART, box.w), ALBUM_ART};
+			// a cell wider than ALBUM_ART is a grown cover (albumArtFor): square, the cell's width
+			a.cover = box.w > ALBUM_ART ? Box{box.x, box.y, box.w, box.w} : Box{box.x, box.y, std::min(ALBUM_ART, box.w), ALBUM_ART};
 			a.title = {box.x, a.cover.y + a.cover.h + ALBUM_TITLE_GAP, box.w, ALBUM_TITLE_H};
 			a.artist = {box.x, a.title.y + a.title.h + ALBUM_ARTIST_GAP, box.w, ALBUM_ARTIST_H};
 			a.mark = {a.cover.x + a.cover.w - ALBUM_MARK_INSET - ALBUM_MARK, a.cover.y + ALBUM_MARK_INSET, ALBUM_MARK, ALBUM_MARK};
@@ -466,11 +467,19 @@ namespace bp
 			return {area.x, area.y + (r - first) * (cellH + rowGap), w, cellH};
 		}
 
-		AlbumGrid albumGrid(Box area, int albums, int first, int cols)
+		int albumArtFor(int w, int cols)
+		{
+			cols = std::max(1, cols);
+			return std::max(ALBUM_ART, (w - (cols - 1) * ALBUM_COL_GAP) / cols);
+		}
+
+		AlbumGrid albumGrid(Box area, int albums, int first, int cols, int art)
 		{
 			AlbumGrid g;
 			g.area = area;
 			g.cols = std::max(1, cols);
+			g.cellW = art;
+			g.cellH = albumCellH(art);
 			g.albums = std::max(0, albums);
 			g.rows = (g.albums + g.cols - 1) / g.cols;
 			const int pitch = g.cellH + g.rowGap;

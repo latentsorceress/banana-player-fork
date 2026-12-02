@@ -60,9 +60,11 @@ namespace bp
 
 		// ---- Console UI (docs/redesign/console-ui) ----
 		// L2 / R2: the place before / after in the main menu's order, wrapping, from any of its pages; the section strip
-		// shows for 1.5 s (lay::STRIP_MS)
+		// shows for 1.5 s (lay::STRIP_MS): it drops in from above the header and, its time up, goes back up the way it
+		// came, the header showing again under it (lay::STRIP_IN_MS, STRIP_OUT_MS)
 		void stepSection(int dir, Player& p);
 		bool stripShown() const;
+		bool stripMoving() const;	// dropping in or going up (Ui::animating keeps the loop turning)
 		void drawStrip(const Player& p);	// over the header, while it shows (Ui::renderPage, after the page)
 		bool stripPointer(const Pointer& pt, int x, int y, Player& p);	// a tap on a cell opens that place
 		std::string stripSig() const;
@@ -91,7 +93,9 @@ namespace bp
 	private:
 		enum { F_BACK, F_MORE, F_STATUS, F_NP, F_SEARCH, F_RAIL = 100 };
 		int pressedFrame = -1;	// F_* or F_RAIL + the rail cell under a finger
-		Uint32 stripUntil = 0;	// the section strip shows until then (0: not shown)
+		Uint32 stripAt = 0, stripUntil = 0;	// the section strip came in at stripAt; it goes up from stripUntil (0: not shown)
+		void showStrip();	// (again while it shows: it stays down; while it goes up: it comes back from where it is)
+		int stripY() const;	// its offset now: -SHELL_HEAD (hidden above) .. 0 (down)
 		int stripPressed = -1;	// its cell under a finger
 
 		int railScroll = 0;	// the sections' offset, moved by a finger drag when they don't fit

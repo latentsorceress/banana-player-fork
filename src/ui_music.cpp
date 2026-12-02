@@ -296,7 +296,7 @@ namespace bp
 		{
 			// the grid's rows, SP6 of room around each (a focused cover's ring reaches 5 past it)
 			g.view = {inner.x - lay::SP6, gy - lay::SP6, inner.w + 2 * lay::SP6, inner.y + inner.h - gy + lay::SP6};
-			g.rowH = lay::ALBUM_CELL_H + lay::ALBUM_ROW_GAP;
+			g.rowH = lay::albumCellH(lay::albumArtFor(inner.w, 5)) + lay::ALBUM_ROW_GAP;	// (gridRow's covers: inner.w is its row's)
 			g.count = ((int)snap->albums.size() + 4) / 5;
 			g.cursor = cursor / 5;
 			return g;
@@ -333,7 +333,9 @@ namespace bp
 	lay::AlbumGrid Ui::Music::gridRow(Rect row, int r, int n)
 	{
 		int inRow = std::clamp(n - r * 5, 0, 5);
-		return lay::albumGrid({row.x + lay::SP6, row.y + lay::SP6, row.w - 2 * lay::SP6, lay::ALBUM_CELL_H}, inRow, 0, 5);
+		// the covers fill the row (Console UI's wider body grows them; with the rail they stay ALBUM_ART)
+		int w = row.w - 2 * lay::SP6, art = lay::albumArtFor(w, 5);
+		return lay::albumGrid({row.x + lay::SP6, row.y + lay::SP6, w, lay::albumCellH(art)}, inRow, 0, 5, art);
 	}
 
 	void Ui::Music::keepCursorInView(bool glide)

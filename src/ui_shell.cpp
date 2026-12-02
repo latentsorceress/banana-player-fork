@@ -727,18 +727,56 @@ namespace bp
 		int at = MainMenu::tileOf(section(p));
 		int next = ((std::max(0, at) + dir) % n + n) % n;
 		fprintf(stderr, "ui: L2/R2, place %d -> %d (Console UI)\n", at, next);
-		stripUntil = SDL_GetTicks() + lay::STRIP_MS;
+		showStrip();
 		openSection(order[next], p);
+	}
+
+	void Ui::Shell::showStrip()
+	{
+		Uint32 now = SDL_GetTicks();
+		int y = stripShown() ? stripY() : -lay::SHELL_HEAD;
+		// already down, or on its way: it stays where it is and only its time starts again. Going up: it comes back
+		// down from there (the drop-in's clock set back to that height), never a jump to the top first
+		if (y > -lay::SHELL_HEAD && now >= stripUntil)
+		{
+			float left = (float)-y / lay::SHELL_HEAD;	// 0 down .. 1 up
+			stripAt = now - (Uint32)((1.0f - std::sqrt(left)) * lay::STRIP_IN_MS);
+		}
+		else if (y <= -lay::SHELL_HEAD) stripAt = now;
+		stripUntil = now + lay::STRIP_MS;
+	}
+
+	int Ui::Shell::stripY() const
+	{
+		Uint32 now = SDL_GetTicks();
+		const float H = lay::SHELL_HEAD;
+		if (now >= stripUntil)
+		{
+			// going up: slow off the mark, quick at the end (ease in, a quadratic), as a sheet put away
+			float t = std::min(1.0f, (now - stripUntil) / (float)lay::STRIP_OUT_MS);
+			return -(int)std::lround(H * t * t);
+		}
+		// dropping in: quick, then settling (ease out, the same quadratic the other way round)
+		float t = std::min(1.0f, (now - stripAt) / (float)lay::STRIP_IN_MS);
+		float left = (1.0f - t) * (1.0f - t);
+		return -(int)std::lround(H * left);
 	}
 
 	bool Ui::Shell::stripShown() const
 	{
-		return ui.consoleUi() && stripUntil && SDL_GetTicks() < stripUntil;
+		return ui.consoleUi() && stripUntil && SDL_GetTicks() < stripUntil + lay::STRIP_OUT_MS;
+	}
+
+	bool Ui::Shell::stripMoving() const
+	{
+		if (!stripShown()) return false;
+		Uint32 now = SDL_GetTicks();
+		return now >= stripUntil || now < stripAt + lay::STRIP_IN_MS;
 	}
 
 	std::string Ui::Shell::stripSig() const
 	{
-		return stripShown() ? "|strip" + std::to_string(stripPressed) : "";
+		return stripShown() ? "|strip" + std::to_string(stripPressed) + "@" + std::to_string(stripY()) : "";
 	}
 
 	void Ui::Shell::toMenu(Player& p)
@@ -761,8 +799,15 @@ namespace bp
 		int capW = std::max(k.capsW("L2"), k.capsW("R2"));
 		int onW = on >= 0 ? 6 + k.textW(PLACE_NAMES[on], F_P14) : 0;
 		lay::SectionStrip st = lay::sectionStrip((int)order.size(), on, onW, capW);
+		// moving: everything of it by stripY (the header drawn under shows below it as it goes up)
+		int dy = stripY();
+		auto shift = [dy](lay::Box& b) { b.y += dy; };
+		shift(st.area);
+		shift(st.l2);
+		shift(st.r2);
+		for (auto& c : st.cell) shift(c);
 		ui.fill(st.area, BG);
-		ui.fill({0, st.area.h - 1, lay::PANEL_W, 1}, RULE);
+		ui.fill({0, st.area.y + st.area.h - 1, lay::PANEL_W, 1}, RULE);
 		k.caps("L2", st.l2.x, st.l2.y + st.l2.h / 2);
 		k.caps("R2", st.r2.x, st.r2.y + st.r2.h / 2);
 		for (int i = 0; i < (int)st.cell.size(); i++)
@@ -785,7 +830,8 @@ namespace bp
 
 	bool Ui::Shell::stripPointer(const Pointer& pt, int x, int y, Player& p)
 	{
-		if (!stripShown() || y >= lay::SHELL_HEAD) { stripPressed = -1; return false; }
+		// (going up it no longer takes a finger: the header coming back under it does)
+		if (!stripShown() || SDL_GetTicks() >= stripUntil || y >= lay::SHELL_HEAD) { stripPressed = -1; return false; }
 		Kit& k = *ui.kit;
 		int on = MainMenu::tileOf(section(p));
 		int capW = std::max(k.capsW("L2"), k.capsW("R2"));
@@ -799,7 +845,7 @@ namespace bp
 			if (was >= 0 && was == at)
 			{
 				fprintf(stderr, "touch: section strip, %s\n", PLACE_NAMES[at]);
-				stripUntil = SDL_GetTicks() + lay::STRIP_MS;
+				showStrip();
 				openSection(MainMenu::order()[at], p);
 			}
 		}
