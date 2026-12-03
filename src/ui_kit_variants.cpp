@@ -277,13 +277,13 @@ namespace bp
 		bool two = l.third.w <= 0;
 		Key safe;
 		safe.label = c.safe;
-		safe.key = !two ? "A" : c.focus == 0 ? "A" : "B";
+		safe.key = c.noCaps ? "" : !two ? "A" : c.focus == 0 ? "A" : "B";
 		safe.tone = c.focus == 0 ? Tone::Primary : Tone::Normal;
 		safe.pressed = c.pressed == 0;
 		key(l.safe, safe);
 		Key act;
 		act.label = c.action;
-		act.key = !two ? "B" : c.focus == 1 ? "A" : "X";
+		act.key = c.noCaps ? "" : !two ? "B" : c.focus == 1 ? "A" : "X";
 		// (red ink when it destroys, unfocused; focused it is the solid key as any other)
 		act.tone = c.focus == 1 ? Tone::Primary : c.danger ? Tone::Danger : Tone::Normal;
 		act.pressed = c.pressed == 1;
@@ -323,8 +323,9 @@ namespace bp
 		{
 			// (A is on the focused key's cap: the hints name the two buttons of their own)
 			h.push_back({"LEFT/RIGHT", "Choose"});
+			if (c.noCaps) h.push_back({"A", c.focus == 0 ? c.safe : c.action});
 			h.push_back({"B", c.safe});
-			h.push_back({"X", c.action});
+			if (!c.noCaps) h.push_back({"X", c.action});
 		}
 		if (!c.footKey.empty()) h.push_back({c.footKey, "Don't ask again"});
 		hints(h);

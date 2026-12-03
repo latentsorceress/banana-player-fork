@@ -95,7 +95,7 @@ Open Banana Player and the bottom screen shows **Home**:
   says so instead.
 
 Move with the D-pad: **UP/DOWN** between Continue, the cards and the shortcuts, **LEFT/RIGHT** along them. Home is a
-section's home: **B** asks **Quit Banana Player?** (Cancel is focused; **B** or a tap outside cancels, **X** quits; also **Quit** in Quick settings, **F**, or **F + START**).
+section's home: **B** asks **Quit Banana Player?** (Cancel is focused; **B** or a tap outside cancels; **LEFT/RIGHT** then **A** on Quit quits; also **Quit** in Quick settings, **F**, or **F + START**).
 **START** opens **Settings** (there is no START menu any more). Its places are the rail's cells, **F** is Quick
 settings, **L3** is Search, and About is Settings' last group.
 
@@ -715,7 +715,8 @@ playing can't be moved, renamed or deleted.
 
 **Confirm sheets** (Quit, Delete, and the others that ask before doing something): the focused key is the solid one, the
 other plain; **LEFT/RIGHT** moves between them. Each has a button of its own, **B** the safe one and **X** the action,
-and the focused key's cap shows **A**, which chooses it. (Issue #28)
+and the focused key's cap shows **A**, which chooses it. Quit's sheet has no caps and no X: the D-pad and **A** choose,
+**B** cancels. (Issue #28)
 
 The redesigned Files page is a section: its header names the folder and its path (**Files › Videos › Movies**), the
 list counts its items and the room on the card at the foot. The old **..** row is gone (**B** and the header's back

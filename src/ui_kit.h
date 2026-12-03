@@ -328,6 +328,7 @@ namespace bp
 			// across the sheet in this order (safe, action, third). B stays the action, as with two
 			std::string third, thirdKey;
 			bool danger = false;	// the action's ink red: it destroys
+			bool noCaps = false;	// no caps on the keys, no X (Quit: the D-pad and A choose, B cancels; the owner, issue #28)
 			bool titleDanger = false;	// the title in red, the keys as they are (a failure, not a destroying action)
 			int focus = 0;	// 0 the safe key (yellow, focused, B), 1 the action, 2 the third
 			int pressed = -1;

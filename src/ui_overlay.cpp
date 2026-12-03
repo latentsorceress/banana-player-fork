@@ -204,7 +204,6 @@ namespace bp
 		{
 			if (b == Button::Left || b == Button::Right || b == Button::Up || b == Button::Down) focus ^= 1;
 			else if (b == Button::A) { if (focus == 1) act(); else close(); }
-			else if (b == Button::X) act();	// Quit's own button (issue #28)
 			else if (b == Button::B || b == Button::Start) close();
 			return false;
 		}
@@ -232,6 +231,7 @@ namespace bp
 			c.safe = "Cancel";
 			c.action = "Quit";
 			c.danger = true;
+			c.noCaps = true;	// (the D-pad and A choose, B cancels: no button quits by itself)
 			c.focus = focus;
 			c.pressed = pressed;
 			ui.kit->confirmSheet(lay::confirmSheet((int)ls.size(), false), c, ls);
