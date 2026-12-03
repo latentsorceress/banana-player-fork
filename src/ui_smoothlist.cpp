@@ -24,6 +24,18 @@ namespace bp
 	{
 		const uint64_t t0 = SDL_GetPerformanceCounter();
 		last = std::move(spec);
+		// a slot drawn at another size (the view's width changed: Console UI switched on or off, so the rail went or
+		// came) holds no row any more, whatever its key: the same look at a new width is drawn again (fillSlot
+		// makes its texture again)
+		{
+			SDL_Rect size = ui.devRect({0, 0, last.view.w, last.rowH});
+			for (auto& s : slots)
+				if (s->tex && (s->w != size.w || s->h != size.h))
+				{
+					s->row = -1;
+					s->key.clear();
+				}
+		}
 		sc.setPull((bool)last.refresh);
 		sc.setExtent((double)last.count * last.rowH, last.view.h);
 		frame++;
