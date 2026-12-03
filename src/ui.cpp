@@ -409,8 +409,14 @@ namespace bp
 		{
 		case Button::Up: popupCursor = (popupCursor + n - 1) % n; break;
 		case Button::Down: popupCursor = (popupCursor + 1) % n; break;
+		case Button::Left: popupCursor = (popupCursor + n - 1) % n; break;	// (the keys go across: the hints say Left/Right)
+		case Button::Right: popupCursor = (popupCursor + 1) % n; break;
 		case Button::A: choosePopup(popupCursor, p); break;
 		case Button::B: choosePopup(popupSafe(), p); break;
+		// Restart now's own button (two keys: Kit::confirmSheet's X)
+		case Button::X:
+			if (updater->state() == Updater::State::Ready) choosePopup(1, p);
+			break;
 		// a failed update's Details: unfolded in place (the sheet stays up)
 		case Button::Y:
 			if (updater->state() == Updater::State::Failed) choosePopup(2, p);

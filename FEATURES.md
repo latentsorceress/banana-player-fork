@@ -95,7 +95,7 @@ Open Banana Player and the bottom screen shows **Home**:
   says so instead.
 
 Move with the D-pad: **UP/DOWN** between Continue, the cards and the shortcuts, **LEFT/RIGHT** along them. Home is a
-section's home: **B** asks **Quit Banana Player?** (Cancel is focused; **B** or a tap outside cancels; also **Quit** in Quick settings, **F**, or **F + START**).
+section's home: **B** asks **Quit Banana Player?** (Cancel is focused; **B** or a tap outside cancels, **X** quits; also **Quit** in Quick settings, **F**, or **F + START**).
 **START** opens **Settings** (there is no START menu any more). Its places are the rail's cells, **F** is Quick
 settings, **L3** is Search, and About is Settings' last group.
 
@@ -710,8 +710,12 @@ on the same card is instant (a group move copies first, then removes the origina
 card, shows its progress in a job sheet (a bar, how much of how much, the file on its way) until it ends; **B** or
 **Cancel** stops it, and nothing half-copied is left. It checks first that there's room, and that a FAT card isn't asked
 to hold a file of 4 GB or more. **Rename…** types the new name on the keyboard. **Delete** opens a Confirm sheet that
-names the file (the safe **Cancel** has the focus; **B** is Cancel) and deletes only on the red **Delete**. What's
+names the file (the safe **Cancel** has the focus; **B** is Cancel, **X** is Delete) and deletes only on the red **Delete**. What's
 playing can't be moved, renamed or deleted.
+
+**Confirm sheets** (Quit, Delete, and the others that ask before doing something): the focused key is the solid one, the
+other plain; **LEFT/RIGHT** moves between them. Each has a button of its own, **B** the safe one and **X** the action,
+and the focused key's cap shows **A**, which chooses it. (Issue #28)
 
 The redesigned Files page is a section: its header names the folder and its path (**Files › Videos › Movies**), the
 list counts its items and the room on the card at the foot. The old **..** row is gone (**B** and the header's back

@@ -453,6 +453,7 @@ namespace bp
 			else if (b == Button::Y) dontAsk = !dontAsk;
 			else if (b == Button::A) { if (cursor == 0) close(); else open(p); }
 			else if (b == Button::B) close();	// Stay
+			else if (b == Button::X) open(p);	// (the action's own button: Kit::confirmSheet)
 			return false;
 		}
 		bool pointer(const Pointer& pt, int x, int y, Player& p) override

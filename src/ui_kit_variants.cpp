@@ -271,19 +271,21 @@ namespace bp
 	{
 		sheet(l.sheet, {&G_ALERT, c.title, "", c.danger || c.titleDanger});
 		for (size_t i = 0; i < lines.size(); i++) ui.drawTextMid(lines[i], F_I14, TEXT, l.text.x, l.text.y + 10 + (int)i * 20, l.text.w);
-		// the safe key on the left: yellow, focused, B; the action on the right, red ink when it destroys
+		// One look for the choice (issue #28): the focused key is the solid one, the other plain, whichever it is (the
+		// safe key always solid read as chosen while the outline said otherwise). With two keys each has a button of
+		// its own, B the safe one and X the action, and the focused key's cap is A (what A does now)
+		bool two = l.third.w <= 0;
 		Key safe;
 		safe.label = c.safe;
-		safe.key = l.third.w > 0 ? "A" : "B";
-		safe.tone = Tone::Primary;
-		safe.focused = c.focus == 0;
+		safe.key = !two ? "A" : c.focus == 0 ? "A" : "B";
+		safe.tone = c.focus == 0 ? Tone::Primary : Tone::Normal;
 		safe.pressed = c.pressed == 0;
 		key(l.safe, safe);
 		Key act;
 		act.label = c.action;
-		act.key = l.third.w > 0 ? "B" : c.focus == 1 ? "A" : "";
-		act.tone = c.danger ? Tone::Danger : Tone::Normal;
-		act.focused = c.focus == 1;
+		act.key = !two ? "B" : c.focus == 1 ? "A" : "X";
+		// (red ink when it destroys, unfocused; focused it is the solid key as any other)
+		act.tone = c.focus == 1 ? Tone::Primary : c.danger ? Tone::Danger : Tone::Normal;
 		act.pressed = c.pressed == 1;
 		key(l.action, act);
 		// a third key beside them (the update question's "Not until tomorrow": no cap of its own, chosen by touch)
@@ -292,7 +294,7 @@ namespace bp
 			Key alt;
 			alt.label = c.third;
 			alt.key = c.thirdKey;
-			alt.focused = c.focus == 2;
+			alt.tone = c.focus == 2 ? Tone::Primary : Tone::Normal;
 			alt.pressed = c.pressed == 2;
 			key(l.third, alt);
 		}
@@ -319,9 +321,10 @@ namespace bp
 		}
 		else
 		{
+			// (A is on the focused key's cap: the hints name the two buttons of their own)
 			h.push_back({"LEFT/RIGHT", "Choose"});
-			h.push_back({"A", c.focus == 0 ? c.safe : c.action});
 			h.push_back({"B", c.safe});
+			h.push_back({"X", c.action});
 		}
 		if (!c.footKey.empty()) h.push_back({c.footKey, "Don't ask again"});
 		hints(h);

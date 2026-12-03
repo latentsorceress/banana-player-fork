@@ -145,6 +145,7 @@ namespace bp
 			case Button::Left: case Button::Right: focus = 1 - focus; break;
 			case Button::A: choose(focus, p); break;
 			case Button::B: choose(0, p); break;
+			case Button::X: choose(1, p); break;	// (the action's own button: Kit::confirmSheet)
 			default: break;
 			}
 			return false;

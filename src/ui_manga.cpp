@@ -2161,6 +2161,7 @@ namespace bp
 		{
 		case Button::Up: case Button::Down: case Button::Left: case Button::Right: mengCursor = 1 - mengCursor; break;
 		case Button::A: mangaEngineChoose(mengCursor, p); break;
+		case Button::X: mangaEngineChoose(0, p); break;	// Download's own button (Kit::confirmSheet)
 		case Button::B: mengSheet = false; break;
 		default: break;
 		}

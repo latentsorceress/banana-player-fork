@@ -846,6 +846,7 @@ namespace bp
 				if (focus == 1) act(p);
 				else close();
 				break;
+			case Button::X: focus = 1; act(p); break;	// Delete's own button (issue #28)
 			case Button::B: close(); break;
 			default: break;
 			}

@@ -145,6 +145,7 @@ namespace bp
 		{
 			if (b == Button::Left || b == Button::Right) focus ^= 1;
 			else if (b == Button::A) { if (focus == 1) turnOn(p); else close(); }
+			else if (b == Button::X) turnOn(p);	// (the action's own button: Kit::confirmSheet)
 			else if (b == Button::B) close();
 			return false;
 		}
@@ -203,6 +204,7 @@ namespace bp
 		{
 			if (b == Button::Left || b == Button::Right || b == Button::Up || b == Button::Down) focus ^= 1;
 			else if (b == Button::A) { if (focus == 1) act(); else close(); }
+			else if (b == Button::X) act();	// Quit's own button (issue #28)
 			else if (b == Button::B || b == Button::Start) close();
 			return false;
 		}
