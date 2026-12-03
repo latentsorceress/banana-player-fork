@@ -19,8 +19,8 @@ namespace bp
 {
 	namespace
 	{
-		const char* const NAMES[lay::MENU_TILES] = {"Recent", "Files", "Music", "Videos", "Books", "Extensions", "Settings", "About"};
-		const Ui::Glyph* const GLYPHS[lay::MENU_TILES] = {&G_CLOCK, &G_FOLDER, &G_NOTE, &G_FILM, &G_BOOK, &G_BLOCKS, &G_GEAR, &G_INFO};
+		const char* const NAMES[lay::MENU_TILES] = {"Recent", "Files", "Music", "Videos", "Books", "Extensions", "Settings", "Search"};
+		const Ui::Glyph* const GLYPHS[lay::MENU_TILES] = {&G_CLOCK, &G_FOLDER, &G_NOTE, &G_FILM, &G_BOOK, &G_BLOCKS, &G_GEAR, &G_SEARCH};
 		// what the top panel says of each place while its tile has the cursor
 		const char* const SENTENCES[lay::MENU_TILES] = {
 			"Everything you played, newest first: videos, songs and books.",
@@ -29,8 +29,8 @@ namespace bp
 			"Every video on your cards, the unfinished ones first.",
 			"Books, comics and documents on your cards.",
 			"What you add to Banana Player. Nothing of one runs until you turn it on.",
-			"Playback, subtitles, the screens, the theme and the rest.",
-			"The version, updates, licences and where to get help.",
+			"Playback, subtitles, the screens, the theme and the rest. About is its last tile.",
+			"Find a song, an album, an artist, a video or a book on your cards by its name.",
 		};
 
 		std::string count(size_t n, const char* one, const char* many)
@@ -43,7 +43,7 @@ namespace bp
 	{
 		using Section = Shell::Section;
 		static const std::vector<Section> o = {Section::Home, Section::Files, Section::Music, Section::Videos, Section::Books,
-			Section::Extensions, Section::Settings, Section::About};
+			Section::Extensions, Section::Settings, Section::Search};
 		return o;
 	}
 
@@ -67,7 +67,6 @@ namespace bp
 		pressed = -1;
 		pressedMark = false;
 		ui.ctxOpen = false;
-		ui.aboutAsPlace = false;
 		// the top row's Continue reads Recent as Home lists it
 		ui.browse->homeView->listRecent(p);
 		notesAt = 0;
@@ -126,7 +125,7 @@ namespace bp
 		n[4] = !ui.books->shelf.empty() ? count(ui.books->shelf.size(), "book", "books") : "No books yet";
 		n[5] = p.settings.mangaOn ? "Manga reader" : "None on";
 		n[6] = std::string("Theme: ") + theme::themeNames()[std::clamp(p.settings.theme, 0, theme::themeCount() - 1)];
-		n[7] = std::string("Version ") + BP_VERSION;
+		n[7] = "Songs, videos and books";
 		notes = std::move(n);
 	}
 

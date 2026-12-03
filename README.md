@@ -95,7 +95,7 @@ Open the **Store** on your handheld, find **Banana Player**, and install it. The
 
 ### Option 2: Manual install (Ports shelf)
 
-1. Download **`BananaPlayer-0.9.10-aarch64.zip`** from the [latest release](https://github.com/tonywei92/banana-player/releases/tag/v0.9.10).
+1. Download **`BananaPlayer-0.9.11-aarch64.zip`** from the [latest release](https://github.com/tonywei92/banana-player/releases/tag/v0.9.11).
 2. Unzip it into **`roms/ports`** on your SD card. You should see `Banana Player.sh`, a `BananaPlayer` folder, and a `media` folder there.
 3. Open the **Ports** shelf on your handheld and launch **Banana Player**.
 

@@ -123,7 +123,6 @@ namespace bp
 		// About's support QR, large on the top panel: Y on About, or a tap on the small code there, puts it up (the
 		// top panel's own picture, as a reader's pages are); B, Y or a tap takes it down, and leaving About closes it
 		bool aboutQrUp() const { return aboutQr && page == Page::About; }
-		bool aboutAsPlace = false;	// Console UI: About opened as a place (its tile, L2 / R2): B is the main menu
 		static lay::Box aboutQrRect() { return {24, 352, 84, 84}; }	// the small code at About's foot (drawAboutSupport)
 		// kit-new (ui_kit_new.cpp): the Preview pane the top panel shows while nothing plays (previewpane.h), false
 		// for none: the Theme row's (Settings › Power & screens), the test gallery's. topscreen.cpp asks every pass

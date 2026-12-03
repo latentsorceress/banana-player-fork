@@ -385,8 +385,7 @@ namespace bp
 			case Button::Right: scroll = std::min(maxScroll, scroll + (page == Page::About ? ABOUT_SHOWN : INFO_SHOWN)); break;
 			case Button::B: case Button::A:
 				// About is a settings group: back to the groups' tiles
-				if (page == Page::About && aboutAsPlace) shell->toMenu(p);	// (Console UI: About's tile)
-				else if (page == Page::About) { page = Page::Settings; setGroup = -1; cursor = GROUP_ABOUT; scroll = 0; aboutQr = false; }
+				if (page == Page::About) { page = Page::Settings; setGroup = -1; cursor = GROUP_ABOUT; scroll = 0; aboutQr = false; }
 				else page = home(p);
 				break;
 			case Button::Y:

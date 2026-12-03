@@ -107,12 +107,13 @@ applied at once). **Console UI** is the default; **Normal** is the rail describe
 - **The main menu** is Console UI's root: the app opens on it. A header (the brand, the status marks, **X** More), one
   wide **top row** (**Now playing** while something plays: **A** or **SELECT** opens the player, a tap on its picture
   pauses or plays; else **Continue**, Home's Continue card: **A** resumes; else *Nothing played yet* with **Open
-  Files**), and eight tiles, four by two: **Recent, Files, Music, Videos, Books, Extensions, Settings, About**, each
-  with a live line (*214 songs · 5 lists*, *1 card*, *None on*, *Theme: Dark*, *Version …*). The cursor starts on the
+  Files**), and eight tiles, four by two: **Recent, Files, Music, Videos, Books, Extensions, Settings, Search**, each
+  with a live line (*214 songs · 5 lists*, *1 card*, *None on*, *Theme: Dark*, *Songs, videos and books*). The cursor starts on the
   top row; the D-pad moves in two directions (no wrap; Down from the top row returns to the column it left). The
   focus here is a fill in the theme's accent (only here: every other screen keeps its focus edge). The top screen says
   what the focused tile is.
-- **Recent** is Home under another name; its Continue card is the menu's top row. **About** opens About as a page.
+- **Recent** is Home under another name; its Continue card is the menu's top row. **Search** opens Search (the page
+  **L3** opens; **B** comes back to the menu). About is Settings' last tile.
 - **The menu's More** (**X** or its key): Quick settings, Web dashboard (it has no tile), **Back to Normal**, Quit
   (asks first). In Normal, Home's More has **Console UI**.
 - **No rail:** every page uses the whole width. **B** at a place's top opens the menu with the cursor on that
@@ -205,7 +206,7 @@ On the dashboard's Music page, **Play random** (beside the chips) does the same,
 
 **Autoplay** (Settings › Music, on by default; also **X** · More on the song player, Up next's heading, and the
 dashboard): music started from the Music section (an album, an artist, a folder, Play random; on the dashboard its
-Music page) plays on past its end. When the list's last song starts, 10 more songs from the library that aren't in
+Music page) or a song picked in Search plays on past its end. When the list's last song starts, 10 more songs from the library that aren't in
 the list yet are added after it, in a random order, so the music goes on without a gap (and again at their last).
 Up next shows them under a heading, **Autoplay · songs picked for you**, with a **Turn off** key (a tap; or a
 row's **More**); turned off, the heading says **Songs picked for you** and offers **Turn on**, and the list ends at

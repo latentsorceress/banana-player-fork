@@ -59,7 +59,9 @@ namespace bp
 	Ui::Shell::Section Ui::Shell::section(const Player& p) const
 	{
 		if (ui.page == Page::Settings) return Section::Settings;
-		if (ui.page == Page::About) return Section::About;
+		// Search is a tool in Normal (no rail cell lights on it), a place in Console UI (its tile, L2 / R2 pass it)
+		if (ui.page == Page::Search && ui.consoleUi()) return Section::Search;
+		if (ui.page == Page::About) return Section::Settings;	// (About is Settings' last group)
 		// the library sections, filled by themselves from the cards (Music's third view is the browser's own
 		// Playlists page, drawn under Music)
 		if (ui.page == Page::Music) return Section::Music;
@@ -177,7 +179,7 @@ namespace bp
 			ui.setGroup = -1;
 			ui.cursor = ui.scroll = 0;
 			break;
-		case Section::About: ui.scroll = 0; break;
+		case Section::Search: break;	// (openSection: a second press edits the text)
 		}
 	}
 
@@ -372,12 +374,10 @@ namespace bp
 			ui.openSettings(p, false);
 			return;
 		}
-		if (s == Section::About)
+		if (s == Section::Search)
 		{
-			// Console UI's About tile: today's About page, as a place (B goes to the main menu, not Settings' tiles)
-			ui.settingsOver = false;
-			ui.openAbout(p);
-			ui.aboutAsPlace = true;
+			// Console UI's Search tile (L3's page): B goes back to where it was opened from, the main menu from the tile
+			ui.search->open(p);
 			return;
 		}
 		// where the Extensions section was left (Manga, where you were; its list): the rail's rule
@@ -786,8 +786,8 @@ namespace bp
 
 	namespace
 	{
-		const char* const PLACE_NAMES[] = {"Recent", "Files", "Music", "Videos", "Books", "Extensions", "Settings", "About"};
-		const Ui::Glyph* const PLACE_GLYPHS[] = {&G_CLOCK, &G_FOLDER, &G_NOTE, &G_FILM, &G_BOOK, &G_BLOCKS, &G_GEAR, &G_INFO};
+		const char* const PLACE_NAMES[] = {"Recent", "Files", "Music", "Videos", "Books", "Extensions", "Settings", "Search"};
+		const Ui::Glyph* const PLACE_GLYPHS[] = {&G_CLOCK, &G_FOLDER, &G_NOTE, &G_FILM, &G_BOOK, &G_BLOCKS, &G_GEAR, &G_SEARCH};
 	}
 
 	void Ui::Shell::drawStrip(const Player& p)

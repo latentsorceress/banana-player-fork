@@ -572,6 +572,16 @@ namespace bp
 			v.openFolder(r.path);
 			ui.page = Page::Videos;
 			break;
+		case lay::SS_SONGS:
+			// a song plays as Music's songs do (a list of its own, the Music section's kind): Autoplay goes on
+			// after it with songs picked from the library
+			if (r.pill.empty())
+			{
+				m.play({r.path}, 0, "Search \xC2\xB7 " + r.text, false, p);
+				break;
+			}
+			ui.openFile(r.path, p);	// (a music video: as Files opens it)
+			break;
 		default:
 			ui.openFile(r.path, p);
 		}
