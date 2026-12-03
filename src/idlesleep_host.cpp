@@ -45,13 +45,34 @@ namespace bp
 		return m;
 	}
 
+	void IdleSleep::input(unsigned ms, const char* what)
+	{
+		// (what ends a long idle is in the log: a handheld that never sleeps shows what kept starting the clock again)
+		unsigned idle = (unsigned)(ms - lastInputMs) / 1000;
+		if (lastInputMs && idle >= 60) fprintf(stderr, "idle sleep: %s after %u s idle: the clock starts again\n", what, idle);
+		lastInputMs = ms;
+		loggedIdleMin = 0;
+	}
+
 	void IdleSleep::tick(unsigned nowMs, const IdleHolds& holds, const std::function<void()>& beforeSleep)
 	{
 		// the process was stopped (a sleep, the lid): waking is input, whatever the clock counted meanwhile
-		if (lastTickMs && (unsigned)(nowMs - lastTickMs) > 10000) lastInputMs = nowMs;
+		if (lastTickMs && (unsigned)(nowMs - lastTickMs) > 10000)
+		{
+			fprintf(stderr, "idle sleep: %u s since the last tick (a stop, or the loop held up): counted as a wake\n",
+				(unsigned)(nowMs - lastTickMs) / 1000);
+			lastInputMs = nowMs;
+			loggedIdleMin = 0;
+		}
 		lastTickMs = nowMs;
 		double min = minutes(nowMs);
 		double idle = (unsigned)(nowMs - lastInputMs) / 1000.0;
+		// each whole minute of idle, once (the clock's progress toward the sleep, in the log)
+		if (min > 0 && (unsigned)(idle / 60) > loggedIdleMin)
+		{
+			loggedIdleMin = (unsigned)(idle / 60);
+			fprintf(stderr, "idle sleep: %u min idle of %g\n", loggedIdleMin, min);
+		}
 		IdleDecision d = idleDecide(idle, min, holds);
 		switch (d.verdict)
 		{

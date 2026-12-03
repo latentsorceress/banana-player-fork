@@ -1153,11 +1153,29 @@ int main(int argc, char** argv)
 			};
 			while (got)
 			{
-				// a button, a touch or the stick moved (past drift): the idle sleep's clock starts again
+				// a button, a touch or the stick moved (past drift): the idle sleep's clock starts again. An axis counts
+				// from where it rests, not from 0: the RG DS Plus's joypad reports a right stick it doesn't have, two axes
+				// floating near ±740 of ±1800 (41%, past the threshold) and jittering, ~200 events a second that held the
+				// handheld awake for ever. Its rest: the first value seen, again whenever it comes back near the middle
+				static int axisRest[SDL_CONTROLLER_AXIS_MAX];
+				static bool axisSeen[SDL_CONTROLLER_AXIS_MAX];
+				bool axisMoved = false;
+				if (e.type == SDL_CONTROLLERAXISMOTION && e.caxis.axis < SDL_CONTROLLER_AXIS_MAX)
+				{
+					int a = e.caxis.axis, v = e.caxis.value;
+					if (!axisSeen[a] || std::abs(v) < 4000) axisRest[a] = v;
+					else axisMoved = std::abs(v - axisRest[a]) > 12000;
+					axisSeen[a] = true;
+				}
 				if (e.type == SDL_CONTROLLERBUTTONDOWN || e.type == SDL_KEYDOWN || e.type == SDL_JOYBUTTONDOWN || e.type == SDL_JOYHATMOTION ||
 					e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_FINGERDOWN || e.type == SDL_FINGERMOTION || e.type == SDL_MOUSEWHEEL ||
-					(e.type == SDL_CONTROLLERAXISMOTION && std::abs((int)e.caxis.value) > 12000))
-					idleSleep.input(SDL_GetTicks());
+					axisMoved)
+				{
+					const char* what = e.type == SDL_FINGERDOWN ? "touch" : e.type == SDL_FINGERMOTION ? "touch moving" :
+						e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_MOUSEWHEEL ? "mouse" : e.type == SDL_CONTROLLERAXISMOTION ? "stick or trigger" :
+						e.type == SDL_JOYHATMOTION ? "d-pad (hat)" : e.type == SDL_KEYDOWN ? "key" : "button";
+					idleSleep.input(SDL_GetTicks(), what);
+				}
 				// every button in the log (home/.config/banana-player/log.txt on the card), mapped or not: what the
 				// handheld's keys send, found by pressing them
 				if (e.type == SDL_CONTROLLERBUTTONDOWN)

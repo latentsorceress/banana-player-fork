@@ -12,15 +12,15 @@ namespace bp
 	class IdleSleep
 	{
 	public:
-		// a button or touch (ms: SDL_GetTicks)
-		void input(unsigned ms) { lastInputMs = ms; }
+		// a button or touch (ms: SDL_GetTicks; what: the event's kind, logged when it ends a minute or more of idle)
+		void input(unsigned ms, const char* what = "input");
 		// nowMs: SDL_GetTicks. Logs, and asks for the sleep, when it is due. beforeSleep runs on this (main) thread just
 		// before the request: incognito's Close all or Quit happens first, as the spec has it; it may change the holds
 		void tick(unsigned nowMs, const IdleHolds& holds, const std::function<void()>& beforeSleep = {});
 
 	private:
 		double minutes(unsigned nowMs);
-		unsigned lastInputMs = 0, confAt = 0, lastTickMs = 0;
+		unsigned lastInputMs = 0, confAt = 0, lastTickMs = 0, loggedIdleMin = 0;
 		bool haveConf = false, said = false;
 		double confMin = 0;
 		std::string lastHeld;	// the hold last logged ("" none): once per change
