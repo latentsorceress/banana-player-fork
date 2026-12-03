@@ -33,8 +33,11 @@ Moved out of CLAUDE.md word for word (CLAUDE.md keeps the commands and a line on
   `dist/BananaPlayer-<version>-aarch64.zip` (`BananaPlayer/`, `Banana Player.sh`, `media/box/Banana Player.png`). The card
   is `/Volumes/BANANA`; copy into `roms/ports/` with `COPYFILE_DISABLE=1 cp -X` and `dot_clean` (a stray
   `._Banana Player.sh` shows up as a broken port).
-- **Releasing:** (1) bump `project(... VERSION x.y.z)` in `CMakeLists.txt`, the README's install links
-  (`releases/tag/vx.y.z`, the zip's name) and the `?v=x.y.z` on its screenshot links (images are cached by URL);
+- **Releasing:** (1) bump `project(... VERSION x.y.z)` in `CMakeLists.txt`; `tools/site-version.py x.y.z` sets the README's
+  install links (`releases/tag/vx.y.z`, the zip's name) and the website's (`docs/index.html`); bump the `?v=x.y.z` on the
+  README's screenshot links by hand only when the pictures changed (images are cached by URL). The Action
+  `.github/workflows/site-version.yml` runs the same script on each published release and commits to main if anything
+  was missed: then `git pull --ff-only origin main` before the next push;
   regenerate the pictures first if a pictured screen changed (the Big Buck Bunny trailer, with chapters and subtitles added; the Network shot needs the Docker Samba and
   FTP servers). (2) `./build/core-test` passes (it runs the updater's download end to end on file:// fixtures: `testUpdaterDownload`), commit, push, `build-bundle.sh`, `shasum -a 256` the zip into `<zip>.sha256`. (3)
   `gh release create vx.y.z --target main --latest <zip> <zip>.sha256`, then prepend "Superseded by…" to the previous

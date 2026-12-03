@@ -1,0 +1,49 @@
+# A published release puts its version on the website (docs/index.html) and in the README's install line
+# (tools/site-version.py), committed to main. The release steps run the same script by hand when bumping, so this
+# usually finds nothing to change; it is the safety net for a release made without it.
+name: Site version
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to put on the pages (e.g. 0.9.11)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    # (a pre-release or a draft never moves the public pages)
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Put the version on the pages
+        env:
+          # (through the environment, never pasted into the script: a tag name is outside input)
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: python3 tools/site-version.py "$VERSION"
+
+      - name: Commit to main
+        env:
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Site and README: ${VERSION#v}"
+          git push origin HEAD:main
