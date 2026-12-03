@@ -1,0 +1,675 @@
+/* Banana Player's site. The idea: a poster for a handheld. Big pixel type (the app's own title face) straight on a
+   flat coloured field, no cards; each chapter repaints the whole room in its colour, and everything you can press
+   looks like the app's boxes: a fill with a darker lip under it that goes down when pressed. */
+
+:root {
+  --ink: #F6EFDC;
+  --muted: #BDB5A0;
+  --field: #15120B;
+  --accent: #F5C518;
+  --on-accent: #17130A;
+  --lip: color-mix(in srgb, var(--accent) 58%, #000);
+  --box: color-mix(in srgb, var(--ink) 13%, var(--field));
+  --box-lip: color-mix(in srgb, var(--field) 55%, #000);
+  --rule: color-mix(in srgb, var(--ink) 20%, transparent);
+  --gutter: clamp(16px, 5.5vw, 88px);
+  --font-display: 'Pixelify Sans', 'Courier New', monospace;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --step: steps(5, end);
+}
+
+/* (site.js's CHAPTER_COLORS and CHAPTER_FIELDS copy these by hand) */
+body[data-chapter="movies"]   { --accent: #FF8A3D; --field: #1A100A; }
+body[data-chapter="music"]    { --accent: #FF6FB5; --field: #1B0B16; }
+body[data-chapter="manga"]    { --accent: #6CC4FF; --field: #0A1420; }
+body[data-chapter="files"]    { --accent: #5BE3A1; --field: #09170F; }
+body[data-chapter="web"]      { --accent: #A99BFF; --field: #110F24; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: #15120B;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 0;
+}
+
+body {
+  margin: 0;
+  background-color: var(--field);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+  transition: background-color 0.7s ease;
+}
+
+a { color: inherit; }
+
+/* ---- Stage ---- */
+#stage-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#stage-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---- Loader: a bar that fills in blocks ---- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #15120B;
+  transition: opacity 0.4s var(--step);
+}
+
+.loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.loader-inner img { border-radius: 9px; }
+
+.loader-bar {
+  width: 216px;
+  height: 14px;
+  padding: 3px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+
+.loader-fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 13px);
+  transition: width 0.2s steps(4, end);
+}
+
+.loader-text {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+/* ---- Top bar (and chapter rail) ---- */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px var(--gutter) 18px;
+}
+
+/* the field's colour fading out under the bar (a mask, so the colour itself can cross-fade with the room) */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -22px 0;
+  z-index: -1;
+  background-color: var(--field);
+  transition: background-color 0.7s ease;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+  pointer-events: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand img { border-radius: 7px; }
+
+.chapter-rail {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.chapter-rail a {
+  padding: 6px 12px 7px;
+  border-radius: 5px;
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.chapter-rail a:hover { color: var(--ink); }
+
+.chapter-rail a.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: background-color 0.5s ease;
+}
+
+/* ---- Chapters ---- */
+#scroller {
+  position: relative;
+  z-index: 5;
+  overflow-x: clip; /* the copy's soft patches reach past the page's edge */
+}
+
+.chapter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 105svh;
+  padding: clamp(104px, 14vh, 150px) var(--gutter) clamp(56px, 9vh, 110px);
+}
+
+.chapter--hero { min-height: 112svh; }
+.chapter--left { justify-content: flex-start; }
+.chapter--right { justify-content: flex-end; }
+.chapter--install { min-height: 100svh; }
+
+.chapter-content {
+  position: relative;
+  z-index: 0;
+  width: min(34rem, 40vw);
+}
+
+.chapter-content--wide { width: min(41rem, 46vw); }
+.chapter--hero .chapter-content { width: min(46rem, 47vw); }
+
+/* a soft patch of the field's own colour behind the copy: nothing to see on the empty field, and it quiets the
+   handheld's lines where they pass under the words */
+.chapter-content::before {
+  content: "";
+  position: absolute;
+  inset: -18% -22%;
+  z-index: -1;
+  background-color: var(--field);
+  opacity: 0.86;
+  transition: background-color 0.7s ease;
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent);
+  mask-image: radial-gradient(closest-side, #000 52%, transparent);
+  pointer-events: none;
+}
+
+/* ---- Type ---- */
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 5.9vw, 6.25rem);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.3em;
+}
+
+h2 {
+  font-size: clamp(2.375rem, 4.5vw, 4.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.36em;
+  color: var(--accent);
+  transition: color 0.5s ease;
+}
+
+h3 {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: 34rem;
+  color: var(--muted);
+}
+
+.lead {
+  font-size: 1.1875rem;
+  color: var(--ink);
+  max-width: 31rem;
+}
+
+.prompt {
+  margin: 1.5em 0 0.7em;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.footnote {
+  margin: 1.4em 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.footnote a { text-underline-offset: 3px; }
+.footnote a:hover { color: var(--ink); }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  padding: 1px 6px 2px;
+  border-radius: 4px;
+  background: var(--box);
+  color: var(--ink);
+}
+
+/* ---- What a chapter plays, reads or browses: outlined file badges ---- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 1.4em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 3px 10px 4px;
+  border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 5px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: var(--ink);
+  transition: border-color 0.5s ease;
+}
+
+/* ---- Steps (real sequences only: pairing a phone, installing by hand) ---- */
+.step-list {
+  display: grid;
+  gap: 10px;
+  margin: 1.3em 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step-list li {
+  counter-increment: step;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.step-list li::before {
+  content: counter(step);
+  flex: none;
+  width: 1.55em;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  transition: background-color 0.5s ease;
+}
+
+/* ---- Things you press: a fill and its lip ---- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  margin-top: 1.7em;
+}
+
+.btn,
+.viz-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--box);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--box-lip);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.07s linear, box-shadow 0.07s linear, background-color 0.5s ease;
+}
+
+.btn { padding: 11px 20px 12px; }
+
+.btn:hover,
+.viz-chip:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 var(--box-lip);
+}
+
+.btn:active,
+.viz-chip:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--box-lip);
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 4px 0 var(--lip);
+}
+
+.btn--primary:hover { box-shadow: 0 3px 0 var(--lip); }
+.btn--primary:active { box-shadow: 0 0 0 var(--lip); }
+
+.btn--small {
+  padding: 7px 14px 8px;
+  font-size: 1.0625rem;
+}
+
+/* ---- Visualizer chips: the chosen one is filled with the accent and stays pressed in ---- */
+.viz-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 8px;
+}
+
+.viz-chip {
+  padding: 6px 12px 7px;
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+
+.viz-chip.is-active,
+.viz-chip.is-active:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--lip);
+}
+
+/* ---- Controls: a keycap and what it does; the row in hand lights the same button on the model ---- */
+.control-pills {
+  display: grid;
+  gap: 4px;
+  margin: 0 -10px;
+}
+
+.ctrl-pill {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 10px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.ctrl-pill strong {
+  flex: none;
+  width: 6.25rem;
+  padding: 5px 8px 6px;
+  border-radius: 6px;
+  background: var(--box);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--box-lip);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 0.07s linear, box-shadow 0.07s linear;
+}
+
+.ctrl-pill:hover,
+.ctrl-pill.is-active {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.ctrl-pill.is-active strong {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--lip);
+}
+
+/* ---- Web dashboard pictures ---- */
+.web-preview {
+  display: grid;
+  grid-template-columns: 1.74fr 1fr;
+  align-items: end;
+  gap: 12px;
+  max-width: 27rem;
+  margin-top: 1.6em;
+}
+
+.web-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 4px 0 var(--box-lip);
+}
+
+/* ---- Install: two ways in, side by side ---- */
+.install-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+  margin-top: 0.4em;
+}
+
+.install-way + .install-way {
+  padding-left: 32px;
+  border-left: 2px solid var(--rule);
+}
+
+.install-way p { margin: 0; }
+.install-way .step-list { margin-top: 0.2em; }
+
+/* ---- Footer ---- */
+.footer {
+  position: relative;
+  z-index: 5;
+  overflow: hidden;
+  padding: 44px var(--gutter) 0;
+  background: #0E0C07;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px 40px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+
+.footer-links a {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.footer-links a:hover { color: var(--accent); }
+
+.footer-note {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.footer-note a:hover { color: var(--ink); }
+
+.wordmark {
+  margin: 0.12em 0 -0.2em -0.04em;
+  max-width: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: min(11.3vw, 15rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: #F5C518;
+  user-select: none;
+}
+
+/* ---- Focus ---- */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---- Motion of the copy (only once site.js is running: it sets .anim). The chapter in view is the only one
+   written out; its heading is drawn in from the left in steps, the way the handheld would print it. ---- */
+.anim .chapter-content {
+  opacity: 0;
+  transition: opacity 0.3s var(--step);
+}
+
+.anim .chapter.is-active .chapter-content { opacity: 1; }
+
+.anim .chapter h1,
+.anim .chapter h2 {
+  clip-path: inset(-0.2em 100% -0.2em 0);
+  transition: clip-path 0.55s steps(11, end), color 0.5s ease;
+}
+
+.anim .chapter.is-active h1,
+.anim .chapter.is-active h2 {
+  clip-path: inset(-0.2em -0.1em -0.2em 0);
+}
+
+/* ---- Phones and narrow windows: the handheld sits above, the copy below it ---- */
+@media (max-width: 900px) {
+  html { scroll-behavior: auto; }
+
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 16px 8px;
+  }
+
+  .topbar::before {
+    inset: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.94;
+  }
+
+  /* (shrinks on the narrowest phones so the Get button stays on the brand's line) */
+  .brand { font-size: clamp(1rem, 5vw, 1.25rem); }
+  .brand img { width: 26px; height: 26px; }
+
+  /* all six tabs fit the width (no sideways scroll, nothing cut at the edge): the type and the padding shrink
+     with the screen, the spare room goes between them */
+  .chapter-rail {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .chapter-rail a {
+    padding: 4px clamp(4px, 1.6vw, 9px) 5px;
+    font-size: clamp(0.75rem, 3.8vw, 1.0625rem);
+  }
+
+  .chapter {
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 118svh;
+    padding: 0 16px 40px;
+  }
+
+  .chapter--hero { min-height: 100svh; }
+  .chapter--install { min-height: 118svh; }
+
+  .chapter-content,
+  .chapter-content--wide,
+  .chapter--hero .chapter-content {
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  /* the copy's own floor: the field, opaque under the words and fading out above them */
+  .chapter-content::before {
+    inset: -72px -16px -40px;
+    opacity: 1;
+    -webkit-mask-image: linear-gradient(transparent, #000 72px);
+    mask-image: linear-gradient(transparent, #000 72px);
+  }
+
+  h1 { font-size: clamp(2.5rem, 11.5vw, 4rem); }
+  h2 { font-size: clamp(2.125rem, 9.6vw, 3.25rem); }
+
+  .install-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .install-way + .install-way {
+    padding: 22px 0 0;
+    border-left: 0;
+    border-top: 2px solid var(--rule);
+  }
+
+  .footer { padding-top: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .anim .chapter-content { opacity: 1; }
+
+  .anim .chapter h1,
+  .anim .chapter h2 { clip-path: none; }
+}

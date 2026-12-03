@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Banana Player: movies, music, manga and ebooks on two screens</title>
+  <meta name="description" content="Movies, music, manga and books for the two 4:3 screens of the Anbernic RG DS and RG DS Plus on BananaOS.">
+  <meta name="theme-color" content="#15120B">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body data-chapter="hero">
+  <!-- The fixed 3D stage: the handheld follows the scroll behind the copy -->
+  <div id="stage-wrap" aria-hidden="true">
+    <canvas id="stage"></canvas>
+  </div>
+
+  <!-- Shown while the model downloads -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <img src="img/icon.png" alt="" width="44" height="44">
+      <div class="loader-bar"><div class="loader-fill" id="loader-fill" style="width:12%"></div></div>
+      <span class="loader-text">Unfolding the handheld…</span>
+    </div>
+  </div>
+
+  <!-- The top bar is the chapter rail: the chapter in view is the filled tab -->
+  <header class="topbar">
+    <a class="brand" href="#hero">
+      <img src="img/icon.png" alt="" width="30" height="30">
+      <span>Banana Player</span>
+    </a>
+    <nav class="chapter-rail" aria-label="Chapters">
+      <a href="#movies" data-dot="movies">Movies</a>
+      <a href="#music" data-dot="music">Music</a>
+      <a href="#manga" data-dot="manga">Manga</a>
+      <a href="#files" data-dot="files">Files</a>
+      <a href="#web" data-dot="web">Web</a>
+      <a href="#controls" data-dot="controls">Controls</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="#install">Get v0.9.11</a>
+  </header>
+
+  <main id="scroller">
+    <!-- 1. Hero -->
+    <section id="hero" class="chapter chapter--left chapter--hero is-active" data-chapter="hero">
+      <div class="chapter-content">
+        <h1>Movies, music, manga and ebooks on two screens.</h1>
+        <p class="lead">A media player for BananaOS on the Anbernic RG DS and RG DS Plus. The picture plays up top. Your thumbs and the touchscreen run the bottom.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#install">Install v0.9.11</a>
+          <a class="btn btn--ghost" href="#movies">Take the tour</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Movies -->
+    <section id="movies" class="chapter chapter--left" data-chapter="movies">
+      <div class="chapter-content">
+        <h2>Cinema up top. Controls below.</h2>
+        <p>The film fills the top screen while the bottom one holds the seek bar, subtitles, audio tracks and chapter jumps. Close the lid and it picks up where you stopped.</p>
+        <ul class="tags" aria-label="Plays">
+          <li>MP4</li>
+          <li>MKV</li>
+          <li>Subtitles</li>
+          <li>Audio tracks</li>
+          <li>Chapters</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. Music and visualizers -->
+    <section id="music" class="chapter chapter--right" data-chapter="music">
+      <div class="chapter-content">
+        <h2>Music you can watch.</h2>
+        <p>Browse by album, artist or folder, build playlists, and tune your headphones with a 10-band EQ. Fifteen visualizers draw the song on the top screen.</p>
+        <p class="prompt" id="viz-prompt">Pick one and watch the handheld:</p>
+        <div class="viz-picker" role="group" aria-labelledby="viz-prompt">
+          <button type="button" class="viz-chip is-active" aria-pressed="true" data-viz="img/viz/ribbon.jpg">Ribbon</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/peaks-yellow.jpg">Peaks</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/mirror-bars.jpg">Mirror bars</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/horizon.jpg">Horizon</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/starfield.jpg">Starfield</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/helix.jpg">Helix</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/lanterns.jpg">Lanterns</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/dance-line.jpg">Dance line</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/faders.jpg">Faders</button>
+          <button type="button" class="viz-chip" aria-pressed="false" data-viz="img/viz/grid.jpg">Grid</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Manga and books -->
+    <section id="manga" class="chapter chapter--left" data-chapter="manga">
+      <div class="chapter-content">
+        <h2>Turn it sideways like a book.</h2>
+        <p>Read down both screens, or rotate the handheld into a two-page spread. A warm night filter is there for late chapters.</p>
+        <ul class="tags" aria-label="Reads">
+          <li>CBZ</li>
+          <li>CBR</li>
+          <li>PDF</li>
+          <li>EPUB</li>
+          <li>TXT</li>
+        </ul>
+        <p class="footnote">Optional reader extensions are supported. Banana Player includes no manga sources.</p>
+      </div>
+    </section>
+
+    <!-- 5. Files and network -->
+    <section id="files" class="chapter chapter--right" data-chapter="files">
+      <div class="chapter-content">
+        <h2>Both SD cards, plus your network.</h2>
+        <p>Copy, move, rename and delete across both microSD cards without a PC. Play movies and music straight from a network share over Wi-Fi.</p>
+        <ul class="tags" aria-label="Browses">
+          <li>SD card 1</li>
+          <li>SD card 2</li>
+          <li>SMB</li>
+          <li>FTP</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. Web dashboard -->
+    <section id="web" class="chapter chapter--left" data-chapter="web">
+      <div class="chapter-content">
+        <h2>Run it from your phone.</h2>
+        <p>The handheld serves its own web dashboard to any browser on your Wi-Fi. Drop in files, arrange playlists and control playback from across the room.</p>
+        <ol class="step-list">
+          <li>Scan the QR code on the handheld</li>
+          <li>Enter the 4-letter PIN</li>
+          <li>Upload media, edit playlists or press play</li>
+        </ol>
+        <div class="web-preview">
+          <img src="img/web-desktop-playing.png" alt="The web dashboard in a desktop browser" loading="lazy">
+          <img src="img/web-phone-playing.png" alt="The web dashboard on a phone" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Controls -->
+    <section id="controls" class="chapter chapter--right" data-chapter="controls">
+      <div class="chapter-content">
+        <h2>Thumbs on buttons, or tap the glass.</h2>
+        <p>Every screen works with the D-pad, face buttons and shoulders, and just as well by touch on the bottom screen.</p>
+        <p class="prompt" id="ctrl-prompt">Point at a row to light its button:</p>
+        <div class="control-pills" role="group" aria-labelledby="ctrl-prompt">
+          <button type="button" class="ctrl-pill" data-btn="Btn_A"><strong>A</strong><span>Open, play, pause</span></button>
+          <button type="button" class="ctrl-pill" data-btn="Btn_B"><strong>B</strong><span>Back, quit</span></button>
+          <button type="button" class="ctrl-pill" data-btn="Btn_L1,Btn_R1"><strong>L / R</strong><span>Previous, next</span></button>
+          <button type="button" class="ctrl-pill" data-btn="Btn_Start"><strong>Start</strong><span>Menu and settings</span></button>
+          <button type="button" class="ctrl-pill" data-btn="Btn_Func"><strong>Function</strong><span>Quick settings and web</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Install -->
+    <section id="install" class="chapter chapter--left chapter--install" data-chapter="install">
+      <div class="chapter-content chapter-content--wide">
+        <h2>Install in under a minute.</h2>
+        <div class="install-grid">
+          <div class="install-way">
+            <h3>From the BananaOS Store</h3>
+            <p>Open the Store on your handheld, find Banana Player and install it. Updates arrive on their own.</p>
+          </div>
+          <div class="install-way">
+            <h3>Manually</h3>
+            <ol class="step-list">
+              <li>Download the v0.9.11 zip</li>
+              <li>Extract it into <code>roms/ports</code></li>
+              <li>Launch Banana Player from Ports</li>
+            </ol>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary" href="https://github.com/tonywei92/banana-player/releases/download/v0.9.11/BananaPlayer-0.9.11-aarch64.zip">Download v0.9.11 (.zip)</a>
+          <a class="btn btn--ghost" href="https://github.com/tonywei92/banana-player/blob/main/FEATURES.md">All features</a>
+          <a class="btn btn--ghost" href="https://github.com/tonywei92/banana-player">GitHub</a>
+        </div>
+        <p class="footnote">For <a href="https://github.com/JorreFog/BananaLinux">BananaOS</a> on the Anbernic RG DS and RG DS Plus, on either microSD card. Most 1080p videos play smoothly; very high bitrates and HEVC (x265) may stutter.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <nav class="footer-links" aria-label="Project">
+        <a href="https://github.com/tonywei92/banana-player">GitHub</a>
+        <a href="https://github.com/tonywei92/banana-player/issues">Report an issue</a>
+        <a href="https://ko-fi.com/tonysong">Support on Ko-fi</a>
+        <a href="https://github.com/JorreFog/BananaLinux">BananaOS</a>
+        <a href="https://github.com/tonywei92/banana-player/blob/main/LICENSE">MIT licence</a>
+      </nav>
+      <p class="footer-note">Made by <a href="https://github.com/tonywei92">Tony Song</a>. Banana Player v0.9.11 for the Anbernic RG DS and RG DS Plus. The film frame on the handheld is from <a href="https://peach.blender.org/">Big Buck Bunny</a>, © Blender Foundation, CC BY 3.0.</p>
+    </div>
+    <p class="wordmark" aria-hidden="true">Banana Player</p>
+  </footer>
+
+  <script type="module" src="site.js"></script>
+</body>
+</html>
